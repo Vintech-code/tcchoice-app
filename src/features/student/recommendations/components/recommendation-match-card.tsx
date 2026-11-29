@@ -38,12 +38,12 @@ function RecommendationMatchCard({
     <article
       className={cn(
         "group relative overflow-hidden rounded-3xl border border-border bg-card shadow-sm transition-shadow",
-        isClosed && "border-warning/40 opacity-90",
+        isClosed && "border-warning/45",
       )}
     >
-      <div className="relative grid lg:grid-cols-[minmax(0,1fr)_17rem]">
+      <div className="relative grid grid-cols-[minmax(0,1fr)_9.75rem] sm:grid-cols-[minmax(0,1fr)_12.5rem] lg:grid-cols-[minmax(0,1fr)_17rem]">
         <div
-          className="relative overflow-hidden px-5 py-4 sm:px-7 sm:py-5 lg:pr-20"
+          className="relative overflow-hidden px-4 py-4 sm:px-6 sm:py-5 lg:px-7 lg:pr-20"
         >
           {highlightStyle ? (
             <span
@@ -76,36 +76,30 @@ function RecommendationMatchCard({
                     : `Rank ${course.rank}`}
               </span>
               {isClosed ? (
-                <span className="inline-flex min-h-7 items-center rounded-full bg-warning/20 px-3 font-label text-xs font-bold uppercase tracking-[0.04em] text-warning-ink">
+                <span className="inline-flex min-h-6 items-center rounded-full bg-warning/20 px-2.5 font-label text-[11px] font-bold uppercase tracking-[0.04em] text-warning-ink sm:min-h-7 sm:px-3 sm:text-xs">
                   Slots Full · Closed
                 </span>
               ) : null}
             </div>
 
-            <h3 className="mt-2.5 max-w-3xl font-display text-xl font-extrabold leading-tight tracking-[-0.02em] text-foreground sm:text-2xl">
+            <h3 className="mt-2.5 max-w-3xl font-display text-base font-extrabold leading-tight tracking-[-0.02em] text-foreground sm:text-xl lg:text-2xl">
               {course.name}
             </h3>
-            {isClosed ? (
-              <p className="mt-1.5 text-xs font-semibold text-warning-ink">
-                {course.availabilityNote ?? "Slots full for the current academic period. Consider your next recommended matches."}
-              </p>
-            ) : null}
 
             {course.summary ? (
-              <p className="mt-1.5 max-w-4xl text-sm font-medium leading-6 text-foreground sm:text-base">
+              <p className="mt-2 line-clamp-3 max-w-4xl text-xs font-medium leading-relaxed text-foreground/85 sm:line-clamp-none sm:text-sm sm:leading-6 lg:text-base">
                 {course.summary}
               </p>
             ) : null}
-            <ProgrammeEntranceGroupGuidance course={course} className="mt-3" />
           </div>
         </div>
 
-        <div className="relative z-10 flex min-w-0 flex-col justify-between gap-3 border-t border-border bg-card px-5 py-4 text-center sm:px-7 sm:py-5 lg:border-l lg:border-t-0 lg:text-left">
+        <div className="relative z-10 flex min-w-0 flex-col justify-between gap-4 border-l border-border bg-card px-3.5 py-4 text-left sm:px-5 sm:py-5 lg:px-7">
           <div className="w-full">
-            <p className="font-label text-sm font-bold text-primary-ink">
+            <p className="font-label text-xs font-bold text-primary-ink sm:text-sm">
               {matchLabel}
             </p>
-            <p className="mt-1 font-display text-3xl font-black leading-none text-primary-ink">
+            <p className="mt-1.5 font-display text-2xl font-black leading-none text-primary-ink sm:text-2xl lg:text-3xl">
               {displayPct}%
             </p>
             <div
@@ -127,13 +121,25 @@ function RecommendationMatchCard({
             type="button"
             variant="ghost"
             onClick={onViewDetails}
-            className="w-full justify-between text-primary-ink"
+            className="h-auto w-full justify-between px-0 py-1.5 text-xs font-semibold text-primary-ink hover:bg-transparent sm:px-3 sm:py-2 sm:text-sm sm:hover:bg-accent"
           >
-            View programme
-            <ArrowRight aria-hidden="true" />
+            <span className="whitespace-nowrap">View programme</span>
+            <ArrowRight aria-hidden="true" className="size-3.5 shrink-0 sm:size-4" />
           </Button>
         </div>
       </div>
+      {isClosed ? (
+        <div className="mx-4 mb-3 rounded-2xl border border-warning/35 bg-warning/10 px-3.5 py-2.5 sm:mx-6 sm:mb-4 sm:px-4 sm:py-3 lg:mx-7">
+          <p className="text-xs font-semibold leading-relaxed text-warning-ink">
+            {course.availabilityNote ??
+              "Slots full for this academic period. Consider your next recommended matches."}
+          </p>
+        </div>
+      ) : null}
+      <ProgrammeEntranceGroupGuidance
+        course={course}
+        className="mx-4 mb-3 sm:mx-6 sm:mb-4 lg:mx-7"
+      />
       <RecommendationFeedback
         recommendationId={recommendationId}
         programmeId={course.id}

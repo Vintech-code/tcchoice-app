@@ -90,25 +90,22 @@ function RecommendationFeedback({
   return (
     <section
       aria-label={`Feedback for ${programmeName}`}
-      className="relative border-t border-border bg-card/80 px-5 py-4 sm:px-7"
+      className="relative border-t border-border bg-card/80 px-4 py-3 sm:px-6 sm:py-3.5"
     >
-      <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5 sm:gap-y-3 sm:text-left">
-        <div className="w-full sm:min-w-52 sm:flex-1">
-          <p className="font-label text-sm font-bold text-foreground">
-            How well does this recommendation match your interests?
-          </p>
-          <p className="mt-0.5 text-xs leading-5 text-muted-foreground">
-            Choose one to five stars based on your own experience.
-          </p>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 sm:gap-x-5">
+        <p className="font-label text-xs font-bold text-foreground sm:text-sm">
+          Rate this match
+        </p>
+
+        <div className="flex items-center gap-2 sm:gap-3">
 
         <fieldset className="shrink-0">
           <legend className="sr-only">
             Interest-match rating for {programmeName}
           </legend>
-          <div className="flex items-center gap-0.5">
+          <div className="flex items-center">
             {[1, 2, 3, 4, 5].map((value) => (
-              <span key={value} className="relative size-11 shrink-0">
+              <span key={value} className="relative size-9 shrink-0 sm:size-10">
                 <input
                   id={`recommendation-rating-${programmeId}-${value}`}
                   type="radio"
@@ -122,11 +119,11 @@ function RecommendationFeedback({
                 <label
                   htmlFor={`recommendation-rating-${programmeId}-${value}`}
                   title={`${value} out of 5 — ${ratingLabels[value as keyof typeof ratingLabels]}`}
-                  className="pointer-events-none flex size-11 items-center justify-center rounded-xl text-muted-foreground transition-colors peer-hover:bg-warning/15 peer-hover:text-warning-ink peer-focus-visible:outline-none peer-focus-visible:ring-3 peer-focus-visible:ring-ring/40"
+                  className="pointer-events-none flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors peer-hover:bg-warning/15 peer-hover:text-warning-ink peer-focus-visible:outline-none peer-focus-visible:ring-3 peer-focus-visible:ring-ring/40 sm:size-10"
                 >
                   <Star
                     aria-hidden="true"
-                    className={`size-6 ${value <= rating ? "fill-warning text-warning-ink" : "text-border-strong"}`}
+                    className={`size-5 ${value <= rating ? "fill-warning text-warning-ink" : "text-border-strong"}`}
                   />
                 </label>
               </span>
@@ -139,16 +136,19 @@ function RecommendationFeedback({
           variant="ghost"
           size="sm"
           aria-expanded={expanded}
-          onClick={() => setExpanded((current) => ! current)}
-          className="gap-2 text-primary-ink sm:self-auto"
+          onClick={() => setExpanded((current) => !current)}
+          className="h-8 gap-1.5 px-2 text-xs text-primary-ink sm:px-3 sm:text-sm"
         >
-          <MessageSquareText aria-hidden="true" className="size-4" />
-          {savedFeedback?.comment ? "Edit comment" : "Add comment"}
+          <MessageSquareText aria-hidden="true" className="size-3.5 sm:size-4" />
+          <span className="whitespace-nowrap">
+            {savedFeedback?.comment ? "Edit comment" : "Add comment"}
+          </span>
         </Button>
+        </div>
       </div>
 
       {savedFeedback ? (
-        <p className="mt-3 text-center text-xs text-muted-foreground sm:text-left">
+        <p className="mt-1.5 text-xs text-muted-foreground">
           Saved interest match: {savedFeedback.rating} of 5 —{" "}
           {ratingLabels[savedFeedback.rating as keyof typeof ratingLabels]}.
         </p>
@@ -172,13 +172,11 @@ function RecommendationFeedback({
             value={comment}
             maxLength={commentLimit}
             onChange={(event) => setComment(event.target.value)}
-            placeholder="Tell us whether this programme recommendation reflects your interests and experience."
-            className="mt-2 min-h-24 bg-card"
+            placeholder="Share why this match fits or doesn't fit your interests."
+            className="mt-2 min-h-20 bg-card"
           />
-          <p className="mt-2 text-xs leading-5 text-muted-foreground">
-            Administrators can review your rating and comment without your name
-            or account identifier. Do not include personal information. Your
-            feedback does not change the recorded result or programme ranking.
+          <p className="mt-1.5 text-xs text-muted-foreground">
+            Anonymous to admins. Does not affect your recorded results.
           </p>
           {error ? (
             <p role="alert" className="mt-2 text-sm font-medium text-destructive-ink">

@@ -177,11 +177,9 @@ export function StudentEnrollmentModal({
             >
               <option value="">Select your enrolled programme...</option>
               {programmes.map((programme) => {
-                const isClosed =
-                  programme.isEnrollmentOpen === false &&
-                  enrollment?.enrolledProgrammeId !== programme.id;
+                const isClosed = programme.isEnrollmentOpen === false;
                 return (
-                  <option key={programme.id} value={programme.id} disabled={isClosed}>
+                  <option key={programme.id} value={programme.id}>
                     {programme.code} — {programme.name}
                     {isClosed ? " (Full / Closed)" : ""}
                   </option>

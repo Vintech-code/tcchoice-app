@@ -138,21 +138,20 @@ export function LocationFields({
               ))}
             </SelectContent>
           </Select>
-          <p
-            id={`location-${field.key}-status`}
-            className="mt-1 text-sm text-muted-foreground"
-            role="status"
-          >
-            {field.query.isLoading
-              ? "Loading choices…"
-              : field.enabled &&
-                  field.query.isSuccess &&
-                  field.options.length === 0
-                ? "No choices available."
-                : !field.enabled
-                  ? "Select the preceding location first."
-                  : ""}
-          </p>
+          {field.query.isLoading ||
+          (field.enabled &&
+            field.query.isSuccess &&
+            field.options.length === 0) ? (
+            <p
+              id={`location-${field.key}-status`}
+              className="mt-1 text-sm text-muted-foreground"
+              role="status"
+            >
+              {field.query.isLoading
+                ? "Loading choices…"
+                : "No choices available."}
+            </p>
+          ) : null}
         </div>
       ))}
       {queries.some((query) => query.isError) ? (

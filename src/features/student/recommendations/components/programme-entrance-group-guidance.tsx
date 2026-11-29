@@ -1,6 +1,5 @@
 import { TriangleAlert } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
 import type { StudentRecommendedCourse } from "@/features/student/recommendations/recommendation-types";
 import { cn } from "@/lib/utils";
 
@@ -23,19 +22,27 @@ function ProgrammeEntranceGroupGuidance({
         : "Programme";
 
   return (
-    <div className={cn("border-l-2 border-warning pl-3", className)}>
-      <Badge
-        variant="warning"
-        className="whitespace-normal text-left text-foreground"
-      >
-        <TriangleAlert aria-hidden="true" />
-        {programmeGroupLabel} · admission review needed
-      </Badge>
-      <p className="mt-2 max-w-4xl text-sm font-medium leading-6 text-foreground">
-        Your entrance-exam result is assigned to a different programme group.
-        This course is still shown because it matches your interests. Check TCC
-        admission requirements before choosing it.
-      </p>
+    <div
+      className={cn(
+        "rounded-2xl border border-warning/35 bg-warning/10 px-3.5 py-2.5 sm:px-4 sm:py-3",
+        className,
+      )}
+    >
+      <div className="flex items-start gap-2">
+        <TriangleAlert
+          aria-hidden="true"
+          className="mt-0.5 size-3.5 shrink-0 text-warning-ink sm:size-4"
+        />
+        <div className="min-w-0">
+          <p className="font-label text-xs font-bold leading-snug text-warning-ink">
+            {programmeGroupLabel} · admission review needed
+          </p>
+          <p className="mt-1 text-xs leading-relaxed text-foreground/90">
+            Your entrance-exam result is assigned to a different programme group.
+            Shown for interest match — check TCC admission requirements.
+          </p>
+        </div>
+      </div>
     </div>
   );
 }

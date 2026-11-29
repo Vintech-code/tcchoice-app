@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
-import { ErrorState, LoadingState } from '@/components/shared'
+import { ErrorState, LoadingState, ScrollToTopButton } from '@/components/shared'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { appToast } from '@/components/ui/app-toast'
 import { Button } from '@/components/ui/button'
@@ -521,6 +521,8 @@ function StudentProfilePage({ onBack, onIdentityUpdated }: StudentProfilePagePro
           </form>
         </section>
       </div>
+
+      <ScrollToTopButton />
     </div>
   )
 }

@@ -67,4 +67,40 @@ describe("StudentEnrollmentBanner", () => {
       ),
     ).not.toBeInTheDocument();
   });
+
+  it("keeps a full or closed programme selectable while showing its status", async () => {
+    const user = userEvent.setup();
+    vi.mocked(fetch).mockImplementation(async (input) => {
+      if (String(input) === "/api/v1/student/enrollment") {
+        return Response.json({
+          data: {
+            hasRecommendation: true,
+            enrollment: null,
+            programmes: [
+              {
+                id: "bs-information-technology",
+                code: "BSIT",
+                name: "BS Information Technology",
+                isEnrollmentOpen: false,
+              },
+            ],
+          },
+        });
+      }
+      return Response.json({ data: {} });
+    });
+
+    render(<StudentEnrollmentBanner />);
+
+    await user.click(await screen.findByRole("button", { name: /Upload COR/i }));
+
+    const programmeSelect = screen.getByLabelText("Enrolled Academic Programme");
+    const closedProgramme = screen.getByRole("option", {
+      name: /BSIT.*Full \/ Closed/i,
+    });
+
+    expect(closedProgramme).toBeEnabled();
+    await user.selectOptions(programmeSelect, "bs-information-technology");
+    expect(programmeSelect).toHaveValue("bs-information-technology");
+  });
 });

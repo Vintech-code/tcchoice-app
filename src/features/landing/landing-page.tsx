@@ -24,6 +24,7 @@ import riasecA from "@/assets/images/A.png";
 import riasecS from "@/assets/images/S.png";
 import riasecE from "@/assets/images/E.png";
 import riasecC from "@/assets/images/C.png";
+import { ScrollToTopButton } from "@/components/shared/scroll-to-top-button";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { StudentAuthModal } from "@/features/auth/components/student-auth-modal";
@@ -150,15 +151,15 @@ const riasecAreas = [
 
 const questions = [
   {
-    question: "What is TCCence and who is it designed for?",
+    question: "What is TCChoice and who is it designed for?",
     answer:
-      "TCCence is a course recommendation system built for students planning to study at Tagoloan Community College (TCC). It helps applicants who have taken the TCC entrance exam decide which TCC program to pursue.",
+      "TCChoice is a course recommendation system built for students planning to study at Tagoloan Community College (TCC). It helps applicants who have taken the TCC entrance exam decide which TCC program to pursue.",
   },
   {
     question:
-      "Does TCCence recommend programmes from other colleges or universities?",
+      "Does TCChoice recommend programmes from other colleges or universities?",
     answer:
-      "No. TCCence is designed exclusively for Tagoloan Community College. It only recommends official degree programs offered by TCC across its academic departments.",
+      "No. TCChoice is designed exclusively for Tagoloan Community College. It only recommends official degree programs offered by TCC across its academic departments.",
   },
   {
     question: "How is my self-declared TCC entrance examination score used?",
@@ -174,7 +175,7 @@ const questions = [
     question:
       "Does a high recommendation match guarantee admission to my chosen TCC programme?",
     answer:
-      "No. TCCence is an academic decision-support tool. Official admission and enrolment remain governed exclusively by Tagoloan Community College admission quotas, interview evaluations, and verification of documentary credentials by the TCC Registrar.",
+      "No. TCChoice is an academic decision-support tool. Official admission and enrolment remain governed exclusively by Tagoloan Community College admission quotas, interview evaluations, and verification of documentary credentials by the TCC Registrar.",
   },
   {
     question:
@@ -266,7 +267,7 @@ function LandingPage({ initialAuth }: LandingPageProps = {}) {
           className={cn(
             "pointer-events-auto relative mx-auto flex flex-col transition-all duration-300 ease-in-out",
             isScrolled
-              ? "max-w-255 rounded-full border border-border/80 bg-surface/95 px-4 py-2 backdrop-blur-md sm:px-6 sm:py-2.5"
+              ? "max-w-255 rounded-full border border-border/80 bg-card/95 px-4 py-2 backdrop-blur-md sm:px-6 sm:py-2.5"
               : "w-full max-w-full border-b border-transparent bg-transparent px-4 py-3.5 sm:px-6 sm:py-4 lg:px-8",
           )}
         >
@@ -282,7 +283,7 @@ function LandingPage({ initialAuth }: LandingPageProps = {}) {
             >
               <img
                 src={logo}
-                alt="TCCence"
+                alt="TCChoice"
                 className={cn(
                   "w-auto object-contain transition-all duration-300",
                   isScrolled ? "h-7.5 sm:h-8.5" : "h-8.5 sm:h-9.5",
@@ -345,7 +346,7 @@ function LandingPage({ initialAuth }: LandingPageProps = {}) {
               aria-expanded={mobileMenuOpen}
               aria-controls="landing-mobile-navigation"
               onClick={() => setMobileMenuOpen((open) => !open)}
-              className="inline-flex size-11 items-center justify-center rounded-full border border-border bg-surface text-foreground shadow-sm transition-colors hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/35 md:hidden"
+              className="inline-flex size-11 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-sm transition-colors hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/35 md:hidden"
             >
               {mobileMenuOpen ? (
                 <X aria-hidden="true" className="size-5" />
@@ -360,7 +361,10 @@ function LandingPage({ initialAuth }: LandingPageProps = {}) {
             aria-label="Mobile landing navigation"
             aria-hidden={!mobileMenuOpen}
             className={cn(
-              "absolute inset-x-0 top-full z-50 border-b border-border bg-surface px-4 py-3 shadow-sm transition-[opacity,transform,visibility] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] md:hidden",
+              "absolute inset-x-0 top-full z-50 bg-card px-4 py-3 shadow-md transition-[opacity,transform,visibility] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] md:hidden",
+              isScrolled
+                ? "mt-2 rounded-2xl border border-border"
+                : "border-b border-border",
               mobileMenuOpen
                 ? "visible translate-y-0 opacity-100"
                 : "invisible pointer-events-none -translate-y-2 opacity-0",
@@ -684,7 +688,7 @@ function LandingPage({ initialAuth }: LandingPageProps = {}) {
                   className="group flex flex-col items-center text-center"
                 >
                   {/* 3D Transparent Illustration without any background card */}
-                  <div data-motion="art" className="relative flex aspect-square w-full max-w-40 items-center justify-center transition-transform duration-300 ease-out group-hover:-translate-y-2 group-hover:scale-105 sm:max-w-[250px]">
+                  <div data-motion="art" className="relative flex aspect-square w-full max-w-40 items-center justify-center transition-transform duration-300 ease-out group-hover:-translate-y-2 group-hover:scale-105 sm:max-w-62.5">
                     <img
                       src={area.image}
                       alt={area.alt}
@@ -834,27 +838,8 @@ function LandingPage({ initialAuth }: LandingPageProps = {}) {
               <Button
                 asChild
                 size="default"
-                className="w-full rounded-full px-7 font-bold text-primary-foreground shadow-xs sm:w-auto"
-              >
-                <Link
-                  to="/student/login"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    openAuth("signin");
-                  }}
-                >
-                  Start assessment
-                  <ArrowRight
-                    aria-hidden="true"
-                    className="size-4 text-primary-foreground"
-                  />
-                </Link>
-              </Button>
-              <Button
-                asChild
-                size="default"
                 variant="outline"
-                className="w-full rounded-full bg-surface px-6 font-semibold sm:w-auto"
+                className="w-full rounded-full bg-card px-6 font-semibold sm:w-auto"
               >
                 <Link
                   to="/student/register"
@@ -987,6 +972,8 @@ function LandingPage({ initialAuth }: LandingPageProps = {}) {
         onOpenChange={handleAuthOpenChange}
         initialMode={authModalMode}
       />
+
+      <ScrollToTopButton />
     </div>
   );
 }

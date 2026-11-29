@@ -44,7 +44,7 @@ function AuthSplitLayout({ children }: AuthSplitLayoutProps) {
           <div className="relative mx-auto flex justify-center pb-3">
             <img
               src={logo}
-              alt="TCCence"
+              alt="TCChoice"
               className="size-24 object-contain sm:size-32"
             />
           </div>

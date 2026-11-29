@@ -57,7 +57,7 @@ function StudentWorkspaceShell({
   return (
     <div className="min-h-svh bg-background">
       <header className="relative z-30 border-b border-border bg-background md:sticky md:top-0 md:bg-background/95 md:backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-1 px-3 sm:gap-2 sm:px-4 md:h-[4.5rem] md:gap-3 md:px-6 lg:px-8">
+        <div className="mx-auto flex h-16 max-w-300 items-center gap-1 px-3 sm:gap-2 sm:px-4 md:h-18 md:gap-3 md:px-6 lg:px-8">
           <button
             type="button"
             aria-label="Go to dashboard"
@@ -79,11 +79,11 @@ function StudentWorkspaceShell({
           {showNavigation ? (
             <nav
               aria-label="Mobile workspace navigation"
-              className="min-w-0 flex-1 px-1 sm:px-2 md:hidden"
+              className="flex min-w-0 flex-1 justify-center px-2 md:hidden"
             >
               <ul
                 className={cn(
-                  "grid w-full items-center gap-1",
+                  "grid w-full max-w-56 items-center gap-1.5",
                   navigationItems.length === 2
                     ? "grid-cols-2"
                     : navigationItems.length === 3
@@ -149,7 +149,7 @@ function StudentWorkspaceShell({
                         ? "Assessment"
                         : item.title}
                       {visibleActiveId === item.id ? (
-                        <span className="absolute inset-x-0 bottom-0 h-[3px] rounded-full bg-primary" />
+                        <span className="absolute inset-x-0 bottom-0 h-0.75 rounded-full bg-primary" />
                       ) : null}
                     </button>
                   </li>
@@ -169,7 +169,7 @@ function StudentWorkspaceShell({
                     aria-label="Open user menu"
                     className="flex h-10 shrink-0 items-center gap-1.5 rounded-full p-1 text-left transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/30"
                   >
-                    <span className="max-w-24 truncate text-xs font-semibold text-foreground sm:max-w-40 sm:text-sm">
+                    <span className="hidden max-w-40 truncate text-sm font-semibold text-foreground md:inline">
                       {studentName}
                     </span>
                     <span

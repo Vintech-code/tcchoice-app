@@ -367,35 +367,38 @@ function AdminProgrammeCard({
             value={primaryCareer}
           />
         </dl>
-        <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3">
-          {programme.duration?.source_url ? (
-            <a
-              href={programme.duration.source_url}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-primary-ink underline underline-offset-4 hover:text-primary"
-            >
-              <span className="truncate max-w-[110px]">
-                {programme.duration.source_name || "CHED source"}
+        <div className="mt-3.5 border-t border-border/60 pt-3">
+          <div className="flex items-center justify-between gap-2">
+            {programme.duration?.source_url ? (
+              <a
+                href={programme.duration.source_url}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-primary-ink underline underline-offset-4 hover:text-primary"
+              >
+                <span className="max-w-[180px] truncate">
+                  {programme.duration.source_name || "CHED source"}
+                </span>
+                <ExternalLink aria-hidden="true" className="size-3 shrink-0" />
+              </a>
+            ) : (
+              <span className="text-xs text-muted-foreground">
+                No duration source published
               </span>
-              <ExternalLink aria-hidden="true" className="size-3 shrink-0" />
-            </a>
-          ) : (
-            <span className="text-xs text-muted-foreground">
-              No duration source published
-            </span>
-          )}
-          <div className="flex flex-wrap items-center gap-1.5 ml-auto">
+            )}
+          </div>
+          <div className="mt-2.5 grid w-full grid-cols-2 gap-1.5">
             <ProgrammeAvailabilityToggle
               programmeId={programme.id}
               isOpen={programme.isEnrollmentOpen !== false}
               onUpdated={onAvailabilityUpdated}
+              className="w-full justify-center"
             />
             <Button
               type="button"
               variant="outline"
               size="sm"
-              className="h-8 rounded-xs px-2.5 text-xs"
+              className="h-8 w-full justify-center rounded-xs px-2.5 text-xs"
               onClick={onInspect}
             >
               <Eye aria-hidden="true" className="size-3.5" />
@@ -404,7 +407,7 @@ function AdminProgrammeCard({
             <Button
               type="button"
               size="sm"
-              className="h-8 rounded-xs px-2.5 text-xs"
+              className="col-span-2 h-8 w-full justify-center rounded-xs px-2.5 text-xs"
               onClick={onEdit}
             >
               <Pencil aria-hidden="true" className="size-3.5" />

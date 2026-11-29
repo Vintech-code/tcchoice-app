@@ -18,6 +18,7 @@ import {
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 
 import { ErrorState, LoadingState } from '@/components/shared'
+import { ScrollToTopButton } from '@/components/shared/scroll-to-top-button'
 import { Button } from '@/components/ui/button'
 import tccBanner from '@/assets/tccbanner.jpg'
 import { ProgrammeComparisonSheet } from '@/features/student/programmes/components/programme-comparison-sheet'
@@ -407,6 +408,10 @@ function StudentProgrammeCataloguePage({ initialCatalogue, matchContext = [] }: 
       />
 
       <ProgrammeComparisonSheet open={comparisonOpen} onOpenChange={setComparisonOpen} programmes={comparisonProgrammes} />
+
+      <ScrollToTopButton
+        className={comparisonIds.size > 0 ? 'bottom-24 sm:bottom-24' : undefined}
+      />
     </div>
   )
 }

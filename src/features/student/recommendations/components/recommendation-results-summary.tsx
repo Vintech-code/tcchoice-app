@@ -47,7 +47,7 @@ function RecommendationResultsSummary({
       className="flex min-w-0 flex-col items-center text-center lg:items-start lg:text-left"
       aria-labelledby="recommendation-result-title"
     >
-      <div className="relative mx-auto aspect-square w-52 overflow-hidden rounded-[2rem] border-2 border-primary/20 bg-primary-fixed/30 p-3 shadow-sm sm:w-60">
+      <div className="relative mx-auto aspect-square w-52 overflow-hidden rounded-4xl border-2 border-primary/20 bg-primary-fixed/30 p-3 shadow-sm sm:w-60">
         <div
           aria-hidden="true"
           className="absolute inset-x-4 bottom-2 h-10 rounded-full bg-primary-fixed/60 blur-lg"
@@ -63,23 +63,23 @@ function RecommendationResultsSummary({
         <>
           <h1
             id="recommendation-result-title"
-            className="mt-5 max-w-2xl font-display text-3xl font-black leading-[0.98] tracking-[-0.045em] text-primary-ink sm:text-4xl lg:text-5xl"
+            className="mt-3.5 max-w-2xl font-display text-2xl font-black leading-tight tracking-[-0.03em] text-balance text-primary-ink sm:mt-4 sm:text-4xl lg:text-5xl"
           >
             {hasMultipleProfiles
-              ? "Multiple tied-score interest profiles"
+              ? "Balanced interest profile"
               : profileCopy?.name ?? formatAreaList(profile.topLabels)}
           </h1>
-          <p className="mt-3 font-label text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground sm:text-sm">
+          <p className="mt-1.5 font-label text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground sm:text-sm">
             {hasMultipleProfiles
               ? `${profileVariants.length} generated RIASEC results`
               : `${leadingDimensions
                   .map((dimension) => dimension.label.toUpperCase())
                   .join(" AND ")} · ${profile.topCode}`}
           </p>
-          <p className="mt-5 font-label text-xs font-bold uppercase tracking-[0.14em] text-primary-ink sm:text-sm">
+          <p className="mt-3 font-label text-xs font-bold uppercase tracking-[0.12em] text-primary-ink sm:mt-3.5 sm:text-sm">
             Why it fits you
           </p>
-          <p className="mt-2 max-w-xl text-base font-medium leading-7 text-foreground/90 sm:text-lg sm:leading-8">
+          <p className="mt-1.5 max-w-lg text-sm font-medium leading-relaxed text-balance text-foreground/90 sm:text-base sm:leading-7">
             {hasMultipleProfiles
               ? "Two or more interest areas share a leading score tier. Higher-score tiers stay ahead of lower tiers, while tied primary and secondary areas are reordered and tied tertiary areas appear as alternative third codes."
               : profileCopy
@@ -90,18 +90,18 @@ function RecommendationResultsSummary({
           </p>
           <RiasecProfileVariants
             variants={profileVariants}
-            className="mt-5 w-full max-w-2xl text-left"
+            className="mt-3.5 w-full max-w-2xl text-left sm:mt-4"
           />
           {leadingDimensions.length > 0 ? (
-            <div className="mt-6 w-full">
-              <p className="font-label text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground sm:text-sm">
+            <div className="mt-4 w-full sm:mt-5">
+              <p className="font-label text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground sm:text-sm">
                 Your leading areas
               </p>
-              <div className="mt-2.5 flex flex-wrap justify-center gap-2 lg:justify-start">
+              <div className="mt-2 flex flex-wrap justify-center gap-1.5 sm:gap-2 lg:justify-start">
                 {leadingDimensions.map((dimension) => (
                   <span
                     key={dimension.code}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-primary/15 bg-primary-fixed px-4 py-1.5 font-label text-sm font-semibold text-on-primary-fixed sm:text-base"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-primary/15 bg-primary-fixed px-3 py-1 font-label text-xs font-semibold text-on-primary-fixed sm:px-4 sm:py-1.5 sm:text-sm"
                   >
                     {dimension.label}
                   </span>
@@ -124,9 +124,9 @@ function RecommendationResultsSummary({
         </>
       )}
 
-      <div className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-sm font-medium text-muted-foreground sm:text-base lg:justify-start">
-        <span className="flex items-center gap-2">
-          <CalendarDays aria-hidden="true" className="size-4" />
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs font-medium text-muted-foreground sm:mt-5 sm:gap-x-6 sm:text-sm lg:justify-start">
+        <span className="flex items-center gap-1.5">
+          <CalendarDays aria-hidden="true" className="size-3.5 sm:size-4" />
           Generated {formatAssessmentDate(snapshot.generatedAt)}
         </span>
         {snapshot.entranceExamination ? (
@@ -141,26 +141,32 @@ function RecommendationResultsSummary({
         ) : null}
       </div>
 
-      <div className="mt-6 flex flex-wrap justify-center gap-3 lg:justify-start">
+      <div
+        className={
+          canRetake
+            ? "mt-4 grid w-full max-w-md grid-cols-2 gap-2 sm:mt-5 sm:flex sm:w-auto sm:max-w-none sm:flex-wrap sm:justify-center sm:gap-3 lg:justify-start"
+            : "mt-4 flex justify-center sm:mt-5 lg:justify-start"
+        }
+      >
         {canRetake ? (
           <Button
             type="button"
             variant="outline"
             onClick={onRetake}
-            className="gap-2"
+            className="w-full gap-1.5 px-2.5 text-xs sm:w-auto sm:gap-2 sm:px-5 sm:text-sm"
           >
-            <RefreshCw aria-hidden="true" className="size-4" />
-            Retake assessment
+            <RefreshCw aria-hidden="true" className="size-3.5 shrink-0 sm:size-4" />
+            <span className="whitespace-nowrap">Retake assessment</span>
           </Button>
         ) : null}
         <Button
           type="button"
           variant="outline"
           onClick={onExploreProgrammes}
-          className="gap-2"
+          className="w-full gap-1.5 px-2.5 text-xs sm:w-auto sm:gap-2 sm:px-5 sm:text-sm"
         >
-          Explore all programmes
-          <ArrowRight aria-hidden="true" className="size-4" />
+          <span className="whitespace-nowrap">Explore programmes</span>
+          <ArrowRight aria-hidden="true" className="size-3.5 shrink-0 sm:size-4" />
         </Button>
       </div>
     </section>

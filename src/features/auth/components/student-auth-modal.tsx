@@ -128,7 +128,7 @@ function StudentAuthModal({
         <DialogPrimitive.Content
           aria-describedby="auth-modal-description"
           className={cn(
-            "fixed left-1/2 top-1/2 z-50 max-h-[calc(100svh-2rem)] w-[calc(100%-2rem)] max-w-[460px] -translate-x-1/2 -translate-y-1/2",
+            "fixed left-1/2 top-1/2 z-50 max-h-[calc(100svh-2rem)] w-[calc(100%-2rem)] max-w-115 -translate-x-1/2 -translate-y-1/2",
             "overflow-y-auto rounded-xs p-7 sm:p-9",
             "border border-white/80 dark:border-white/20",
             "bg-white/80 dark:bg-card/85 backdrop-blur-md",
@@ -141,7 +141,7 @@ function StudentAuthModal({
           {/* Subtle specular gloss top reflection */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-18 rounded-t-xs bg-gradient-to-b from-white/50 via-white/10 to-transparent"
+            className="pointer-events-none absolute inset-x-0 top-0 h-18 rounded-t-xs bg-linear-to-b from-white/50 via-white/10 to-transparent"
           />
 
           {/* Close button with rounded-xs */}
@@ -155,7 +155,7 @@ function StudentAuthModal({
             <div className="mx-auto flex justify-center pb-3">
               <img
                 src={logo}
-                alt="TCCence"
+                alt="TCChoice"
                 className="size-24 object-contain sm:size-32"
               />
             </div>

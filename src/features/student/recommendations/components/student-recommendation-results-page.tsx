@@ -1,7 +1,7 @@
 import { BookOpenCheck, History, Share2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
-import { EmptyState, ErrorState, LoadingState } from "@/components/shared";
+import { EmptyState, ErrorState, LoadingState, ScrollToTopButton } from "@/components/shared";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -127,7 +127,7 @@ function StudentRecommendationResultsPage({
     <div className="student-grid-page student-dashboard-canvas animate-matches-enter">
       <div
         data-report-print
-        className="mx-auto w-full max-w-7xl px-4 pb-12 pt-6 sm:px-6 sm:pt-10 md:px-8 lg:px-10"
+        className="mx-auto w-full max-w-7xl px-4 pb-10 pt-4 sm:px-6 sm:pt-8 md:px-8 lg:px-10"
       >
         {assessmentSessionId ? (
           <HistoricalAttemptBanner
@@ -140,7 +140,7 @@ function StudentRecommendationResultsPage({
 
         <div
           style={{ alignItems: "start" }}
-          className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(28rem,34rem)] lg:gap-12 xl:gap-14"
+          className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(28rem,34rem)] lg:gap-10 xl:gap-12"
         >
           <RecommendationResultsSummary
             profile={profile}
@@ -233,6 +233,8 @@ function StudentRecommendationResultsPage({
           </DialogContent>
         </Dialog>
       </div>
+
+      <ScrollToTopButton />
     </div>
   );
 }

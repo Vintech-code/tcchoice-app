@@ -162,41 +162,41 @@ function StudentRecommendationDetailPage({
             <span className="inline-flex rounded bg-primary px-3 py-1.5 font-label text-xs font-medium text-primary-foreground">
               Recommendation {course.rank} · {course.code}
             </span>
-            <div className="mt-5 grid gap-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+            <div className="mt-4 grid gap-4 sm:mt-5 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
               <div className="max-w-4xl pr-0 sm:pr-32 lg:pr-0">
                 <h1
                   id="course-detail-title"
-                  className="font-display text-4xl font-bold tracking-[-0.04em] sm:text-5xl lg:text-6xl"
+                  className="font-display text-3xl font-bold tracking-[-0.03em] sm:text-5xl lg:text-6xl"
                 >
                   {course.name}
                 </h1>
                 {course.summary ? (
-                  <p className="mt-5 max-w-3xl text-base leading-7 text-foreground/80 sm:text-lg sm:leading-8">
+                  <p className="mt-3 max-w-3xl text-sm leading-relaxed text-foreground/80 sm:mt-4 sm:text-lg sm:leading-8">
                     {course.summary}
                   </p>
                 ) : null}
-                <ProgrammeEntranceGroupGuidance course={course} className="mt-5 max-w-3xl" />
-                <p className="mt-5 font-label text-xs text-muted-foreground">
+                <ProgrammeEntranceGroupGuidance course={course} className="mt-3.5 max-w-3xl sm:mt-4" />
+                <p className="mt-3 font-label text-xs text-muted-foreground sm:mt-4">
                   Recommendation generated {generatedAt}
                 </p>
               </div>
-              <div className="flex flex-col gap-3 sm:flex-row lg:pb-8">
+              <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-row sm:gap-3 lg:pb-8">
                 <Button
                   type="button"
                   variant="outline"
                   onClick={onBack}
-                  className="min-h-12 bg-card"
+                  className="min-h-11 w-full gap-1.5 bg-card px-2.5 text-xs sm:min-h-12 sm:w-auto sm:gap-2 sm:px-5 sm:text-sm"
                 >
-                  <ArrowLeft aria-hidden="true" />
-                  Back to matches
+                  <ArrowLeft aria-hidden="true" className="size-3.5 shrink-0 sm:size-4" />
+                  <span className="whitespace-nowrap">Back to matches</span>
                 </Button>
                 <Button
                   type="button"
                   onClick={onExploreProgrammes}
-                  className="min-h-12"
+                  className="min-h-11 w-full gap-1.5 px-2.5 text-xs sm:min-h-12 sm:w-auto sm:gap-2 sm:px-5 sm:text-sm"
                 >
-                  Explore programmes
-                  <ArrowRight aria-hidden="true" />
+                  <span className="whitespace-nowrap">Explore programmes</span>
+                  <ArrowRight aria-hidden="true" className="size-3.5 shrink-0 sm:size-4" />
                 </Button>
               </div>
             </div>

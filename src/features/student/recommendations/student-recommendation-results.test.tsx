@@ -46,7 +46,7 @@ describe("Student recommendation results", () => {
     );
     const resultSection = resultHeading.closest("section");
     expect(resultSummary).toBeVisible();
-    expect(resultSummary).toHaveClass("text-base", "font-medium");
+    expect(resultSummary).toHaveClass("text-sm", "font-medium");
     expect(resultSection).not.toBeNull();
     expect(within(resultSection!).getByText("Why it fits you")).toBeVisible();
     expect(screen.getByText("Your leading areas")).toBeVisible();
@@ -176,7 +176,7 @@ describe("Student recommendation results", () => {
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: "Multiple tied-score interest profiles",
+        name: "Balanced interest profile",
       }),
     ).toBeVisible();
     expect(screen.getByText("6 generated RIASEC results")).toBeVisible();
@@ -216,11 +216,7 @@ describe("Student recommendation results", () => {
       />,
     );
 
-    expect(
-      screen.getByText(
-        "How well does this recommendation match your interests?",
-      ),
-    ).toBeVisible();
+    expect(screen.getByText("Rate this match")).toBeVisible();
     expect(
       screen.queryByText(
         "1 — Does not match; 3 — Somewhat matches; 5 — Matches very well.",
