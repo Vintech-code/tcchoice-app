@@ -79,6 +79,7 @@ interface AdminStudentRecord {
   savedProgrammeCount: number
   enrollment?: {
     enrolledProgrammeId: string
+    enrolledProgrammeName?: string | null
     studentIdNumber?: string | null
     corReference: string | null
     hasCorFile: boolean
@@ -269,8 +270,24 @@ interface ConfigurationPreview {
   programmeChanges: Array<{ programmeId: string; code: string | null; name: string | null; fields: ConfigurationDiffField[] }>
 }
 interface ConfigurationWorkspace { kind: 'catalogue'; runtime: Record<string, unknown>; versions: ConfigurationVersion[] }
-interface AdminActivity { id: number; actorId: number; actor: string | null; action: string; createdAt: string }
-interface AdminActivityResponse { items: AdminActivity[]; pagination: AdminPagination; filters: { actors: Array<{ id: number; name: string }>; actions: string[] } }
+interface AdminActivity {
+  id: number
+  actorId: number
+  actor: string | null
+  action: string
+  subjectType: string
+  summary: string
+  createdAt: string
+}
+interface AdminActivityResponse {
+  items: AdminActivity[]
+  pagination: AdminPagination
+  filters: {
+    actors: Array<{ id: number; name: string }>
+    actions: string[]
+    subjectTypes: string[]
+  }
+}
 interface ManagedAdministrator { id: number; name: string; email: string; accountStatus: 'active' | 'suspended' | 'archived'; canManageAdministrators: boolean; lastActiveAt: string | null; createdAt: string }
 interface ManagedAdministrator { id: number; name: string; email: string; photoUrl?: string | null; accountStatus: 'active' | 'suspended' | 'archived'; canManageAdministrators: boolean; lastActiveAt: string | null; createdAt: string }
 interface AdministratorInvitation { id: number; name: string; email: string; status: 'pending' | 'expired' | 'accepted' | 'revoked'; canManageAdministrators: boolean; invitedBy: string | null; expiresAt: string; sentAt: string | null; createdAt: string }

@@ -18,6 +18,9 @@ This is the index for the surviving TCC course-recommendation documentation. The
 
 ## Evidence and history
 
+- [BS Community Development duration](note/2026-12-02-community-development-duration.md) records the owner-reported four-year duration and its source boundary.
+- [Mobile PWA delivery](note/2026-11-30-mobile-pwa.md) records the browser installation decision, validation, and release checks.
+
 - `note/` contains dated decisions, implementation records, validation evidence, and superseded historical context. Read each note's status before relying on it.
 - [Administrator account governance](note/2026-09-14-administrator-account-governance.md) records the invitation, capability, suspension, session-revocation, and audit implementation boundary.
 - [Password recovery hardening](note/2026-09-14-password-recovery-hardening.md) records portal-preserving reset links and the shared password-strength policy.
@@ -28,6 +31,8 @@ This is the index for the surviving TCC course-recommendation documentation. The
 - [BS Community Development research-informed profile](note/2026-11-29-bs-community-development-research-profile.md) records the adviser-approved **PROPOSED** `SEI` classification, its source hierarchy, non-official boundary, catalogue versioning, and remaining exact-curriculum/PSG gap.
 - [RIASEC interest-profile names](note/2026-09-21-riasec-interest-profile-names.md) records the approved two-word names, two-sentence descriptions, fallback boundary, implementation, and validation evidence.
 - [In-app notification removal](note/2026-09-30-in-app-notification-removal.md) records removal of the Student and Administrator notification feed, its API/producers/storage, retained account-security email boundary, and validation evidence.
+- [Administrator Activity notifications and detail refinement](note/2026-11-30-admin-activity-notifications-and-details.md) records the owner-approved audit-backed Administrator bell, browser-local read boundary, safer Activity detail presentation, and Student-record print-action removal.
+- [Programme media direct save](note/2026-11-30-programme-media-direct-save.md) records the selected-programme save flow, storage setup, and preserved-draft limitation.
 - [Product-name removal](note/2026-09-21-product-name-removal.md) records the repository-wide removal of the former product label from source, configuration, tests, and documentation.
 - [Workspace preview JSX repair](note/2026-09-21-workspace-preview-jsx-repair.md) records the duplicated-markup repair, focused regression evidence, and remaining rendered-validation blocker.
 - [Frontend modular refactor](note/2026-09-21-frontend-modular-refactor.md) records the first architecture-only extraction slice, automated validation, and remaining browser/test drift.

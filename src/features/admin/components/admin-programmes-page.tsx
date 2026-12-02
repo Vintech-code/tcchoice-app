@@ -29,6 +29,7 @@ import {
 } from "@/features/admin/components/admin-shared";
 import { ConfigurationWorkflow } from "@/features/admin/components/configuration-workflow";
 import { ProgrammeAvailabilityToggle } from "@/features/admin/components/programme-availability-toggle";
+import { apiUrl } from "@/services/api-client";
 import {
   useAdminResource,
   type AdminProgramme,
@@ -186,9 +187,6 @@ function AdminProgrammesPage({
           <p className="font-display text-base font-bold text-foreground">
             {catalogue.programmes.length} programmes
           </p>
-          <p className="text-[11px] text-muted-foreground">
-            For Explore and My Matches
-          </p>
         </div>
         <div className="hidden h-10 w-px bg-border/80 lg:block" />
         <label className="flex-1 min-w-0">
@@ -282,7 +280,7 @@ function AdminProgrammeCard({
   onAvailabilityUpdated: () => void;
 }) {
   const fallback = getProgrammeImages(programme.id);
-  const cover = programme.coverImageUrl || fallback.cover;
+  const cover = programme.coverImageUrl ? apiUrl(programme.coverImageUrl) : fallback.cover;
   const programmeType = getProgrammeType(programme);
   const primaryCareer = programme.careerDirections[0] || "Various career options";
 
@@ -439,10 +437,7 @@ function ProgrammeEditorSheet({
               Programme governance - {programme.code}
             </p>
             <SheetTitle>Manage {programme.name}</SheetTitle>
-            <SheetDescription>
-              Review protected programme facts and manage only the student
-              enrichment and media fields owned by this catalogue workflow.
-            </SheetDescription>
+            <SheetDescription className="sr-only">Review programme facts and manage programme media.</SheetDescription>
           </SheetHeader>
         </div>
         <div className="p-5">
@@ -465,8 +460,8 @@ function AdminProgrammeSheet({
 }) {
   if (!programme) return null;
   const fallback = getProgrammeImages(programme.id);
-  const cover = programme.coverImageUrl || fallback.cover;
-  const logo = programme.logoImageUrl || fallback.logo;
+  const cover = programme.coverImageUrl ? apiUrl(programme.coverImageUrl) : fallback.cover;
+  const logo = programme.logoImageUrl ? apiUrl(programme.logoImageUrl) : fallback.logo;
   const programmeType = getProgrammeType(programme);
   const primaryCareer = programme.careerDirections[0] || "Various career options";
 

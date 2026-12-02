@@ -11,9 +11,12 @@ describe("public landing page", () => {
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: /discover your interests/i,
+        name: /^Explore your interests\s+Discover your direction$/i,
       }),
     ).toBeVisible();
+    expect(screen.getByText(
+      "Complete the RIASEC assessment to discover which TCC programs best match your interests and entrance exam results.",
+    )).toBeVisible();
     expect(
       screen.getByAltText(/students discovering career interests/i),
     ).toHaveAttribute("src", expect.stringMatching(/landing-image-home\.png$/));
@@ -113,7 +116,7 @@ describe("public landing page", () => {
     expect(document.querySelectorAll(".landing-stagger")).toHaveLength(0);
     expect(
       document.querySelectorAll('[data-motion="heading"], [data-motion="heading-group"]'),
-    ).toHaveLength(3);
+    ).toHaveLength(4);
     expect(document.querySelectorAll('[data-motion="art"]')).toHaveLength(13);
   });
 

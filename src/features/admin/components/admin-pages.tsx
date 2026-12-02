@@ -19,7 +19,7 @@ import {
   EmptyPanel,
 } from "@/features/admin/components/admin-shared";
 import { AdminStudentGrid } from "@/features/admin/components/admin-student-grid";
-import { formatDate, humanize } from "@/features/admin/data/admin-formatters";
+import { formatDateTime, humanize } from "@/features/admin/data/admin-formatters";
 import {
   useAdminResource,
   type AdminActivityResponse,
@@ -42,7 +42,7 @@ function AdminStudentsPage({ onNavigate }: NavigateProps) {
   const [page, setPage] = useState(1);
   const params = new URLSearchParams({
     page: String(page),
-    perPage: "20",
+    perPage: "10",
     sort,
     direction: sort === "name" ? "asc" : "desc",
   });
@@ -216,7 +216,8 @@ function AdminStudentsPage({ onNavigate }: NavigateProps) {
             />
           </div>
         )}
-        <div className="mt-5 flex justify-end gap-2">
+        <div className="mt-5 flex items-center justify-end gap-2">
+          <span className="mr-2 text-xs text-muted-foreground">Page {data.pagination.currentPage} of {data.pagination.lastPage}</span>
           <Button
             variant="outline"
             disabled={page <= 1}
@@ -264,12 +265,14 @@ import { AdminStudentDetailPage } from "@/features/admin/components/admin-studen
 function AdminActivityPage() {
   const [actor, setActor] = useState("");
   const [action, setAction] = useState("");
+  const [subjectType, setSubjectType] = useState("");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [page, setPage] = useState(1);
   const params = new URLSearchParams({ page: String(page), perPage: "25" });
   if (actor) params.set("actor", actor);
   if (action) params.set("action", action);
+  if (subjectType) params.set("subjectType", subjectType);
   if (from) params.set("from", from);
   if (to) params.set("to", to);
   const resource = useAdminResource<AdminActivityResponse>(
@@ -289,9 +292,9 @@ function AdminActivityPage() {
       <AdminPageHeader title="Admin activity" />
       <section
         aria-label="Activity filters"
-        className="flex flex-wrap items-end gap-3 rounded-xl border border-border/70 bg-card/60 p-3.5 shadow-2xs"
+        className="grid items-end gap-3 border-y border-border py-4 md:grid-cols-2 xl:grid-cols-4"
       >
-        <div className="min-w-48 flex-1">
+        <div>
           <FilterSelect
             label="Administrator"
             showLabel
@@ -300,7 +303,7 @@ function AdminActivityPage() {
             options={[["", "All Administrators"], ...data.filters.actors.map((item) => [String(item.id), item.name] as [string, string])]}
           />
         </div>
-        <div className="min-w-48 flex-1">
+        <div>
           <FilterSelect
             label="Action"
             showLabel
@@ -309,7 +312,16 @@ function AdminActivityPage() {
             options={[["", "All actions"], ...data.filters.actions.map((item) => [item, humanize(item)] as [string, string])]}
           />
         </div>
-        <div className="min-w-64 flex-1">
+        <div>
+          <FilterSelect
+            label="Record type"
+            showLabel
+            value={subjectType}
+            onChange={(val) => { setSubjectType(val); setPage(1); }}
+            options={[["", "All record types"], ...data.filters.subjectTypes.map((item) => [item, activityRecordLabel(item)] as [string, string])]}
+          />
+        </div>
+        <div>
           <AdminDateRangePicker
             from={from}
             to={to}
@@ -323,10 +335,11 @@ function AdminActivityPage() {
             <SectionHeading
               eyebrow="Recorded changes"
               title="Timeline"
+              description="Review who made each recorded change, when it happened, and its approved audit summary."
               compact
             />
-            <span className="font-label text-sm text-muted-foreground">
-              {data.pagination.total} records
+            <span className="shrink-0 font-label text-sm text-muted-foreground">
+              Showing {data.pagination.from ?? 0}–{data.pagination.to ?? 0} of {data.pagination.total}
             </span>
           </div>
           <ol className="relative mt-6 before:absolute before:bottom-5 before:left-5 before:top-5 before:w-px before:bg-border">
@@ -339,15 +352,26 @@ function AdminActivityPage() {
                   <History className="size-4" />
                 </span>
                 <div>
-                  <strong className="block text-sm">
-                    {humanize(event.action.replace(".", " "))}
-                  </strong>
-                  <p className="mt-0.5 font-label text-xs text-muted-foreground">
-                    {event.actor ?? "Administrator"}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <strong className="block text-sm">
+                      {humanize(event.action.replaceAll(".", " "))}
+                    </strong>
+                    <Badge variant="outline">
+                      {activityRecordLabel(event.subjectType)}
+                    </Badge>
+                  </div>
+                  <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                    {event.summary}
+                  </p>
+                  <p className="mt-1 font-label text-xs text-muted-foreground">
+                    Recorded by {event.actor ?? "Administrator"}
                   </p>
                 </div>
-                <time className="font-label text-xs text-muted-foreground sm:text-right">
-                  {formatDate(event.createdAt)}
+                <time
+                  dateTime={event.createdAt}
+                  className="font-label text-xs text-muted-foreground sm:text-right"
+                >
+                  {formatDateTime(event.createdAt)}
                 </time>
               </li>
             ))}
@@ -377,6 +401,20 @@ function AdminActivityPage() {
       )}
     </div>
   );
+}
+
+function activityRecordLabel(subjectType: string) {
+  const labels: Record<string, string> = {
+    administrator: "Administrator account",
+    administrator_invitation: "Administrator invitation",
+    configuration_version: "Programme catalogue",
+    enrollment: "Enrollment record",
+    programme: "Programme record",
+    programme_media: "Programme media",
+    report: "System report",
+  };
+
+  return labels[subjectType] ?? "System record";
 }
 
 function SectionHeading({

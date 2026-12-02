@@ -196,6 +196,8 @@ Automated checks do not replace the rendered desktop/mobile, keyboard, overflow,
 
 ## Deployment note
 
+For the RepoHive frontend, include the complete Vite build output on the `dist` deployment branch with `dist/` selected as the website index folder. The PWA files must be served alongside the site's entry point at `/manifest.webmanifest` and `/pwa/`. Verify these paths over HTTPS after deployment, then follow the [phone installation guide](docs/user-manual/README.md#install-tcchoice-on-a-phone).
+
 For a temporary Vercel deployment, use `apps/frontend` as the Vercel project root, `npm run build` as the build command, and `dist` as the output directory. Set `VITE_API_ORIGIN` to the public origin of the separately hosted Laravel API without a trailing slash. `VITE_*` values are bundled into browser code and must never contain secrets.
 
 Vercel hosts only the Vite application. Laravel, its database, private storage, queues, scheduled tasks, and stateful Sanctum authentication require a separate PHP-capable host. That host must use the real frontend and API origins in `APP_URL`, `FRONTEND_URL`, `SANCTUM_STATEFUL_DOMAINS`, session-cookie, and credentialed CORS configuration.

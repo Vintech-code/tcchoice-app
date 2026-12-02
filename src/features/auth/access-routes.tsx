@@ -98,7 +98,7 @@ function WorkspaceRoute({ role }: { role: AccessRole }) {
           if (role === "student" && user) {
             clearStudentWorkspaceModule(user.id);
           }
-          void signOut().finally(() => navigate(`/${role}/login`));
+          return signOut().finally(() => navigate(`/${role}/login`));
         }}
         renderOverview={
           role === "student"

@@ -14,6 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { getProgrammeImages } from "@/features/student/programmes/programme-images";
 import { programmeMediaStyle } from "@/features/student/programmes/programme-media-position";
+import { apiUrl } from "@/services/api-client";
 import type {
   StudentProgramme,
   StudentProgrammeMatchContext,
@@ -116,7 +117,7 @@ function ProgrammeCard({
   onToggleComparison,
 }: ProgrammeCardProps) {
   const fallback = getProgrammeImages(programme.id);
-  const cover = programme.coverImageUrl || fallback.cover;
+  const cover = programme.coverImageUrl ? apiUrl(programme.coverImageUrl) : fallback.cover;
   const coverStyle = programme.coverImageUrl
     ? programmeMediaStyle(programme.coverImagePosition)
     : undefined;

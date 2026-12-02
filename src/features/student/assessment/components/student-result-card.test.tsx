@@ -67,11 +67,26 @@ describe("StudentResultCard", () => {
     expect(screen.getAllByText("Shared primary:")).toHaveLength(2);
   });
 
-  it("shows accessible exact scores for every recorded dimension", () => {
-    render(<StudentResultCard card={resultCard} />);
+  it("shows the saved programme summary with shared ranks", () => {
+    render(<StudentResultCard card={{
+      ...resultCard,
+      recommendations: [
+        { name: "Programme A", rank: 1, match: 90 },
+        { name: "Programme B", rank: 1, match: 90 },
+      ],
+    }} />);
 
-    expect(screen.getByRole("progressbar", { name: "Investigative: 7 out of 7" })).toBeVisible();
-    expect(screen.queryByText("How to read this result")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Recommended Programme Summary" })).toBeVisible();
+    expect(screen.getByText("Programme A")).toBeVisible();
+    expect(screen.getByText("Programme B")).toBeVisible();
+    expect(screen.getAllByText("Rank 1")).toHaveLength(2);
+    expect(screen.getAllByText("90% interest match")).toHaveLength(2);
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+  });
+
+  it("explains when an attempt has no recommendation snapshot", () => {
+    render(<StudentResultCard card={resultCard} />);
+    expect(screen.getByText("Programme recommendations are unavailable for this attempt.")).toBeVisible();
   });
 
   it("downloads the complete card as a PNG image instead of opening print", async () => {
@@ -82,7 +97,7 @@ describe("StudentResultCard", () => {
     vi.mocked(toPng).mockResolvedValue("data:image/png;base64,card");
 
     render(<StudentResultCard card={resultCard} />);
-    await user.click(screen.getByRole("button", { name: "Download card" }));
+    await user.click(screen.getByRole("button", { name: "Download PNG" }));
 
     await waitFor(() => expect(toPng).toHaveBeenCalledOnce());
     expect(toPng).toHaveBeenCalledWith(
@@ -90,10 +105,12 @@ describe("StudentResultCard", () => {
       expect.objectContaining({
         backgroundColor: "#FBFFF7",
         pixelRatio: 2,
+        preferredFontFormat: "woff2",
       }),
     );
     expect(anchorClick).toHaveBeenCalledOnce();
-    expect(screen.queryByText("Download (PDF)")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Download PDF" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: /share result/i })).not.toBeInTheDocument();
     anchorClick.mockRestore();
   });
 });

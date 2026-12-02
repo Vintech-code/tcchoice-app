@@ -139,6 +139,10 @@ describe("Student recommendation results", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: "Systems Solver" }),
     ).toBeVisible();
+    expect(screen.getByTestId("recommendation-profile-portrait")).toHaveAttribute(
+      "src",
+      expect.stringMatching(/investigative\.png$/),
+    );
     expect(
       screen.getByText(
         "You enjoy understanding how systems work and fixing problems through logical, hands-on action. You often thrive with technology, structured processes, and tasks that reward accuracy and persistence.",
@@ -180,6 +184,10 @@ describe("Student recommendation results", () => {
       }),
     ).toBeVisible();
     expect(screen.getByText("6 generated RIASEC results")).toBeVisible();
+    expect(screen.getByTestId("recommendation-profile-portrait")).toHaveAttribute(
+      "src",
+      expect.stringMatching(/balanced\.png$/),
+    );
     expect(screen.getByText(/Built from 6 generated/)).toBeVisible();
 
     await user.click(
@@ -391,7 +399,7 @@ describe("Student recommendation results", () => {
     ).toHaveClass("rounded-3xl");
   });
 
-  it("places share result at the bottom of the page below all ranked matches", () => {
+  it("places the result card action in the summary before ranked matches", () => {
     render(
       <StudentRecommendationResultsPage
         onBack={vi.fn()}
@@ -400,17 +408,17 @@ describe("Student recommendation results", () => {
       />,
     );
 
-    const shareButton = screen.getByRole("button", { name: "Share result" });
+    const cardButton = screen.getByRole("button", { name: "View result card" });
     const rankedMatchesHeading = screen.getByRole("heading", {
       name: "All ranked matches",
     });
 
-    expect(shareButton.closest("section")).toBeNull();
+    expect(cardButton).toHaveAttribute("aria-haspopup", "dialog");
     expect(
-      rankedMatchesHeading.compareDocumentPosition(shareButton) &
+      cardButton.compareDocumentPosition(rankedMatchesHeading) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
-    expect(shareButton.textContent).toContain("Share result");
+    expect(screen.queryByRole("button", { name: /share result/i })).not.toBeInTheDocument();
   });
 
   it("shows equal scores as shared ranks without inventing a score difference", () => {

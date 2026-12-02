@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/tooltip";
 import type { AccessRole } from "@/features/auth/access-types";
 import { AdminCorNotificationBanner, useAdminPendingCorCount } from "@/features/admin/components/admin-cor-notification-banner";
+import { AdminNotificationCenter } from "@/features/admin/components/admin-notification-center";
 import { useAuth } from "@/features/auth/auth-context";
 import { roleOptions } from "@/features/auth/access-types";
 import {
@@ -44,6 +45,7 @@ import {
   type DashboardModule,
 } from "@/features/auth/workspace-definitions";
 import { StudentWorkspaceShell } from "@/features/student/components/student-workspace-shell";
+import { ConfirmActionDialog } from "@/components/shared/confirm-action-dialog";
 import { prefetchStudentWorkspace } from "@/features/student/student-workspace-prefetch";
 import { WorkspaceAvatar } from "@/features/auth/components/workspace-avatar";
 import { AdminThemeDropdownItem, AdminThemeToggle } from "@/features/admin/theme/admin-theme-toggle";
@@ -51,7 +53,7 @@ import { cn } from "@/lib/utils";
 
 interface WorkspacePreviewProps {
   role: AccessRole;
-  onExit: () => void;
+  onExit: () => void | Promise<void>;
   activeModuleId?: string;
   onSelectModule?: (id: string) => void;
   pageLabel?: string;
@@ -95,6 +97,7 @@ function WorkspacePreview({
   const [desktopNavigationExpanded, setDesktopNavigationExpanded] =
     useState(true);
   const [mobileNavigationOpen, setMobileNavigationOpen] = useState(false);
+  const [signOutOpen, setSignOutOpen] = useState(false);
   const activeId = activeModuleId ?? internalActiveId;
 
   const availableModules = useMemo(
@@ -203,19 +206,32 @@ function WorkspacePreview({
     </WorkspaceBreadcrumbProvider>
   );
 
+  const requestSignOut = () => setSignOutOpen(true);
+  const signOutDialog = (
+    <ConfirmActionDialog
+      open={signOutOpen}
+      onOpenChange={setSignOutOpen}
+      title="Sign out?"
+      description="You’ll need to sign in again to access your workspace."
+      confirmLabel="Sign out"
+      onConfirm={onExit}
+    />
+  );
+
   if (role === "student") {
     return (
       <StudentWorkspaceShell
         modules={availableModules}
         activeId={activeId}
         onSelect={selectModule}
-        onExit={onExit}
+        onExit={requestSignOut}
         studentName={user?.name}
         studentPhotoUrl={user?.photoUrl}
       >
         <div key={activeId} className="student-page-enter">
           {workspaceContent}
         </div>
+        {signOutDialog}
       </StudentWorkspaceShell>
     );
   }
@@ -336,7 +352,7 @@ function WorkspacePreview({
             <Button
               type="button"
               variant="ghost"
-              onClick={onExit}
+              onClick={requestSignOut}
               className={cn(
                 "w-full justify-start",
                 isStaff
@@ -354,7 +370,7 @@ function WorkspacePreview({
                   type="button"
                   variant="ghost"
                   size="icon"
-                  onClick={onExit}
+                  onClick={requestSignOut}
                   aria-label="Sign out"
                   className={cn(
                     "mx-auto",
@@ -459,7 +475,7 @@ function WorkspacePreview({
                     <Button
                       type="button"
                       variant="ghost"
-                      onClick={onExit}
+                      onClick={requestSignOut}
                       className={cn(
                         "w-full justify-start",
                         isStaff
@@ -557,6 +573,15 @@ function WorkspacePreview({
                 )
               ) : null}
 
+              {isStaff && user ? (
+                <AdminNotificationCenter
+                  administratorId={user.id}
+                  onViewActivity={() => selectModule("activity")}
+                  onReviewStudents={() => selectModule("students")}
+                  onViewStudent={(studentId) => selectModule(`students/${studentId}`)}
+                  onViewFeedback={() => selectModule("feedback")}
+                />
+              ) : null}
               {isStaff ? <AdminThemeToggle /> : null}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -613,7 +638,7 @@ function WorkspacePreview({
                     </>
                   ) : null}
                   <DropdownMenuItem
-                    onSelect={onExit}
+                    onSelect={requestSignOut}
                     className="cursor-pointer gap-2"
                   >
                     <LogOut aria-hidden="true" className="size-4" />
@@ -634,6 +659,7 @@ function WorkspacePreview({
           {workspaceContent}
         </main>
       </div>
+      {signOutDialog}
     </div>
   );
 }

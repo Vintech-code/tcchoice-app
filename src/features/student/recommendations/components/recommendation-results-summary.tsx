@@ -1,6 +1,12 @@
-import { ArrowRight, CalendarDays, RefreshCw } from "lucide-react";
+import { ArrowRight, CalendarDays, FileText, RefreshCw } from "lucide-react";
 
-import resultIllustration from "@/assets/student-interest-result-v1.webp";
+import artisticPortrait from "@/assets/images/artistic.png";
+import balancedPortrait from "@/assets/images/balanced.png";
+import conventionalPortrait from "@/assets/images/conventional.png";
+import enterprisingPortrait from "@/assets/images/enterprising.png";
+import investigativePortrait from "@/assets/images/investigative.png";
+import realisticPortrait from "@/assets/images/realistic.png";
+import socialPortrait from "@/assets/images/social.png";
 import { Button } from "@/components/ui/button";
 import type { AssessmentDisplayResult } from "@/features/student/assessment/assessment-types";
 import { formatAssessmentDate } from "@/features/student/assessment/assessment-result-mapper";
@@ -18,46 +24,62 @@ import { RiasecProfileVariants } from "@/features/student/assessment/components/
 
 type ResultProfile = StudentRecommendationProfile | AssessmentDisplayResult;
 
+const portraitsByInterest: Partial<Record<string, string>> = {
+  R: realisticPortrait,
+  I: investigativePortrait,
+  A: artisticPortrait,
+  S: socialPortrait,
+  E: enterprisingPortrait,
+  C: conventionalPortrait,
+};
+
+const summaryActionClass = "min-h-11 gap-1 px-2.5 text-xs sm:gap-2 sm:px-4 sm:text-sm";
+
 interface RecommendationResultsSummaryProps {
   profile: ResultProfile | null;
   snapshot: StudentRecommendationSnapshot;
   canRetake: boolean;
-  canShare?: boolean;
+  canViewResultCard: boolean;
   resultCardLoading?: boolean;
   resultCardError?: string;
   onRetake: () => void;
   onExploreProgrammes: () => void;
-  onShareResult?: () => void;
+  onViewResultCard: () => void;
 }
 
 function RecommendationResultsSummary({
   profile,
   snapshot,
   canRetake,
+  canViewResultCard,
+  resultCardLoading,
+  resultCardError,
   onRetake,
   onExploreProgrammes,
+  onViewResultCard,
 }: RecommendationResultsSummaryProps) {
   const leadingDimensions = profile ? getLeadingDimensions(profile) : [];
   const profileVariants = profile?.profileVariants ?? [];
   const hasMultipleProfiles = profileVariants.length > 1;
   const profileCopy = profile && !hasMultipleProfiles ? getRiasecProfileCopy(profile.topCode) : null;
+  const leadingCode = profile?.topCode.trim().charAt(0).toUpperCase() ?? "";
+  const portrait = hasMultipleProfiles
+    ? balancedPortrait
+    : (portraitsByInterest[leadingCode] ?? balancedPortrait);
 
   return (
     <section
       className="flex min-w-0 flex-col items-center text-center lg:items-start lg:text-left"
       aria-labelledby="recommendation-result-title"
     >
-      <div className="relative mx-auto aspect-square w-52 overflow-hidden rounded-4xl border-2 border-primary/20 bg-primary-fixed/30 p-3 shadow-sm sm:w-60">
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-4 bottom-2 h-10 rounded-full bg-primary-fixed/60 blur-lg"
-        />
-        <img
-          src={resultIllustration}
-          alt=""
-          className="relative size-full object-contain"
-        />
-      </div>
+      <img
+        data-testid="recommendation-profile-portrait"
+        src={portrait}
+        alt=""
+        width={600}
+        height={600}
+        className="mx-auto aspect-square w-52 max-w-full object-contain sm:w-60"
+      />
 
       {profile ? (
         <>
@@ -141,34 +163,50 @@ function RecommendationResultsSummary({
         ) : null}
       </div>
 
-      <div
-        className={
-          canRetake
-            ? "mt-4 grid w-full max-w-md grid-cols-2 gap-2 sm:mt-5 sm:flex sm:w-auto sm:max-w-none sm:flex-wrap sm:justify-center sm:gap-3 lg:justify-start"
-            : "mt-4 flex justify-center sm:mt-5 lg:justify-start"
-        }
-      >
+      <div className="mt-4 flex flex-nowrap items-center justify-center gap-2 sm:mt-5 lg:justify-start">
+        {canViewResultCard ? (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onViewResultCard}
+            disabled={resultCardLoading}
+            aria-label="View result card"
+            aria-busy={resultCardLoading}
+            aria-haspopup="dialog"
+            className={summaryActionClass}
+          >
+            <FileText data-icon="inline-start" aria-hidden="true" />
+            Result
+          </Button>
+        ) : null}
         {canRetake ? (
           <Button
             type="button"
             variant="outline"
             onClick={onRetake}
-            className="w-full gap-1.5 px-2.5 text-xs sm:w-auto sm:gap-2 sm:px-5 sm:text-sm"
+            aria-label="Retake assessment"
+            className={summaryActionClass}
           >
-            <RefreshCw aria-hidden="true" className="size-3.5 shrink-0 sm:size-4" />
-            <span className="whitespace-nowrap">Retake assessment</span>
+            <RefreshCw data-icon="inline-start" aria-hidden="true" />
+            Retake
           </Button>
         ) : null}
         <Button
           type="button"
           variant="outline"
           onClick={onExploreProgrammes}
-          className="w-full gap-1.5 px-2.5 text-xs sm:w-auto sm:gap-2 sm:px-5 sm:text-sm"
+          aria-label="Explore programmes"
+          className={summaryActionClass}
         >
-          <span className="whitespace-nowrap">Explore programmes</span>
-          <ArrowRight aria-hidden="true" className="size-3.5 shrink-0 sm:size-4" />
+          Explore
+          <ArrowRight data-icon="inline-end" aria-hidden="true" />
         </Button>
       </div>
+      {resultCardError ? (
+        <p role="alert" className="mt-2 text-sm font-medium text-destructive-ink">
+          {resultCardError}
+        </p>
+      ) : null}
     </section>
   );
 }

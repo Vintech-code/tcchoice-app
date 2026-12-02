@@ -126,10 +126,18 @@ describe("access portals and workspace shell", () => {
 
     // Navigate to dashboard overview to open user menu and sign out
     await user.click(screen.getByRole("button", { name: "Go to dashboard" }));
+    const workspacePath = window.location.pathname;
     await user.click(
       await screen.findByRole("button", { name: "Open user menu" }),
     );
     await user.click(await screen.findByRole("menuitem", { name: "Sign out" }));
+    const dialog = await screen.findByRole("alertdialog", { name: "Sign out?" });
+    expect(within(dialog).getByRole("button", { name: "Cancel" })).toHaveFocus();
+    await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    expect(window.location.pathname).toBe(workspacePath);
+    await user.click(screen.getByRole("button", { name: "Open user menu" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Sign out" }));
+    await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Sign out" }));
 
     expect(window.location.pathname).toBe("/student/login");
     expect(
@@ -191,10 +199,10 @@ describe("access portals and workspace shell", () => {
       }),
     ).toBeVisible();
     expect(
-      within(workspaceActions).queryByRole("button", {
-        name: /notifications/i,
+      within(workspaceActions).getByRole("button", {
+        name: /Open notifications/i,
       }),
-    ).not.toBeInTheDocument();
+    ).toBeVisible();
     await user.click(
       screen.getByRole("button", { name: "Close workspace search" }),
     );
@@ -209,7 +217,12 @@ describe("access portals and workspace shell", () => {
     expect(
       screen.getByRole("button", { name: "Expand workspace navigation" }),
     ).toBeVisible();
-  }, 15_000);
+    await user.click(screen.getByRole("button", { name: "Open user menu" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Sign out" }));
+    await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Sign out" }));
+    await screen.findByRole("heading", { name: "Welcome back!" });
+    expect(window.location.pathname).toBe("/admin/login");
+  }, 25_000);
 
   it("opens a role module and returns to the dashboard overview", async () => {
     const user = userEvent.setup();

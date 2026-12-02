@@ -28,7 +28,7 @@ test('guest bootstrap avoids a protected current-user request', async ({ page })
   })
 
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1, name: /discover your interests/i })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: /^Explore your interests\s+Discover your direction$/i })).toBeVisible()
 
   expect(authRequests).toEqual(['/api/v1/auth/session'])
   expect(authResponses).toEqual([{ path: '/api/v1/auth/session', status: 200 }])
@@ -44,10 +44,15 @@ test('public landing is compact, responsive, and uses transition-only motion', a
   await page.goto('/')
   const header = page.getByRole('banner')
   const hero = page.getByTestId('landing-hero')
-  const title = page.getByRole('heading', { level: 1, name: /discover your interests/i })
+  const title = page.getByRole('heading', { level: 1, name: /^Explore your interests\s+Discover your direction$/i })
+  await expect(title).toHaveCSS('font-family', /Bungee/)
+  expect(await page.evaluate(async () => (await document.fonts.load('400 24px Bungee')).length)).toBeGreaterThan(0)
 
   await expect(title).toBeVisible()
   consoleErrors.length = 0
+  const heroArtwork = hero.getByRole('img', { name: 'Students discovering career interests with laptops' })
+  await expect(heroArtwork).toBeVisible()
+  expect((await heroArtwork.boundingBox())!.y).toBeGreaterThan((await title.boundingBox())!.y)
   await expect(page.getByTestId('landing-hero-background')).toHaveAttribute('src', /landing-image-bg/)
   await expect(header.getByRole('link', { name: 'Student portal' })).toHaveCount(0)
   await expect(header.getByRole('link', { name: 'Admin portal' })).toHaveCount(0)
@@ -77,7 +82,6 @@ test('public landing is compact, responsive, and uses transition-only motion', a
       overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       heroAnimation: heroImage ? getComputedStyle(heroImage).animationName : null,
       revealCount: revealElements.length,
-      transitionDurations: revealElements.map((element) => getComputedStyle(element).transitionDuration),
     }
   })
 
@@ -86,7 +90,7 @@ test('public landing is compact, responsive, and uses transition-only motion', a
   expect(layout.overflow).toBeLessThanOrEqual(0)
   expect(layout.heroAnimation).toBe('none')
   expect(layout.revealCount).toBeGreaterThan(1)
-  expect(layout.transitionDurations.some((duration) => duration !== '0s')).toBe(true)
+  await expect(hero.locator('[data-landing-reveal]')).toHaveAttribute('data-reveal-played', 'true')
 
   // Measure final colours, not opacity-composited colours while an offscreen
   // section begins its intersection-triggered reveal during the Axe scan.
@@ -101,6 +105,19 @@ test('public landing is compact, responsive, and uses transition-only motion', a
   expect(consoleErrors).toEqual([])
 
   await hero.screenshot({ path: testInfo.outputPath('landing-hero.png') })
+})
+
+test('landing uses compact paragraphs and matching full section backgrounds', async ({ page }, testInfo) => {
+  await page.goto('/')
+  const journey = page.locator('#journey')
+  const faq = page.locator('#faq')
+  const background = await journey.evaluate((section) => getComputedStyle(section).backgroundColor)
+  expect(background).not.toBe('rgba(0, 0, 0, 0)')
+  await expect(faq).toHaveCSS('background-color', background)
+  const fontSize = testInfo.project.name === 'mobile-chrome' ? '13px' : '15px'
+  await expect(page.getByText(/^Complete the RIASEC assessment to discover/)).toHaveCSS('font-size', fontSize)
+  await expect(journey.getByText(/^Answer a few questions/)).toHaveCSS('font-size', fontSize)
+  await expect(faq.getByText(/^Find answers to common questions/)).toHaveCSS('font-size', fontSize)
 })
 
 test('mobile landing uses a burger menu, two RIASEC columns, and no header assessment action', async ({ page }, testInfo) => {
@@ -184,7 +201,7 @@ test('ready CTA is image-free and responsive', async ({ page }, testInfo) => {
     }),
   ).toBeVisible()
   await expect(readyCta.locator('img')).toHaveCount(0)
-  await expect(readyCta.getByRole('link', { name: 'Start assessment' })).toBeVisible()
+  await expect(readyCta.getByRole('link', { name: 'Start assessment' })).toHaveCount(0)
   await expect(readyCta.getByRole('link', { name: 'Get started now' })).toBeVisible()
 
   const overflow = await page.evaluate(
@@ -215,9 +232,19 @@ test('footer uses the TCCHOICE display wordmark', async ({ page }, testInfo) => 
   await footer.screenshot({ path: testInfo.outputPath('landing-footer.png') })
 })
 
-test('home through FAQ use distinct paced section reveals', async ({ page }) => {
+test('all landing sections use distinct Framer Motion entrances', async ({ page }) => {
+  test.slow()
+  await page.addInitScript(() => {
+    const animate = Element.prototype.animate
+    Element.prototype.animate = function (keyframes, options) {
+      if (this instanceof HTMLElement && this.hasAttribute('data-motion')) {
+        this.dataset.testEntrance = (this.dataset.testEntrance ?? '') + JSON.stringify(keyframes)
+      }
+      return animate.call(this, keyframes, options)
+    }
+  })
   await page.goto('/')
-  await expect(page.locator('[data-landing-reveal]')).toHaveCount(6)
+  await expect(page.locator('[data-landing-reveal]')).toHaveCount(7)
 
   const expectedReveals = [
     { section: 'landing-hero', variant: 'hero', duration: '420' },
@@ -230,25 +257,31 @@ test('home through FAQ use distinct paced section reveals', async ({ page }) => 
   const reveals = await page.evaluate((expected) =>
     expected.map(({ section }) => {
       const element = document.querySelector<HTMLElement>(`#${section} [data-landing-reveal]`)
-      const motionChild = element?.querySelector<HTMLElement>('[data-motion]')
       return {
         section,
         variant: element?.getAttribute('data-landing-reveal'),
         duration: element?.getAttribute('data-reveal-duration'),
         fade: element?.getAttribute('data-reveal-fade'),
-        computedDuration: element ? getComputedStyle(element).transitionDuration : null,
-        childTransitionProperty: motionChild
-          ? getComputedStyle(motionChild).transitionProperty
-          : null,
       }
     }), expectedReveals)
 
   expect(reveals.map(({ variant }) => variant)).toEqual(expectedReveals.map(({ variant }) => variant))
   expect(reveals.map(({ duration }) => duration)).toEqual(expectedReveals.map(({ duration }) => duration))
   expect(new Set(reveals.map(({ variant }) => variant)).size).toBe(expectedReveals.length)
-  expect(new Set(reveals.map(({ computedDuration }) => computedDuration)).size).toBe(expectedReveals.length)
   expect(reveals.every(({ fade }) => fade === 'false')).toBe(true)
-  expect(reveals.every(({ childTransitionProperty }) => childTransitionProperty === 'transform')).toBe(true)
+  for (const variant of ['hero', 'guidance', 'journey', 'riasec', 'faq', 'scale', 'footer']) {
+    const section = page.locator(`[data-landing-reveal="${variant}"]`)
+    await section.scrollIntoViewIfNeeded()
+    await expect(section).toHaveAttribute('data-reveal-played', 'true')
+  }
+  const guidance = page.locator('[data-landing-reveal="guidance"]')
+  const icon = guidance.locator('[data-motion="art"]').first()
+  const copy = guidance.locator('[data-motion="copy"]').first()
+  await icon.scrollIntoViewIfNeeded()
+  await expect(icon).toHaveAttribute('data-test-entrance', /rotate/)
+  await copy.scrollIntoViewIfNeeded()
+  await expect(copy).toHaveAttribute('data-test-entrance', /opacity/)
+  await expect(page.locator('[data-motion="underline"]')).toHaveCount(0)
   await expect(page.locator('.landing-stagger')).toHaveCount(0)
   await expect(page.locator('[data-motion="art"]')).toHaveCount(13)
   const overflow = await page.evaluate(
@@ -260,6 +293,7 @@ test('home through FAQ use distinct paced section reveals', async ({ page }) => 
 test('public landing removes decorative motion when reduced motion is requested', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
+  await expect(page.locator('[data-reveal-played]')).toHaveCount(0)
 
   const motion = await page.locator('[data-motion]').first().evaluate((element) => ({
     duration: getComputedStyle(element).transitionDuration,

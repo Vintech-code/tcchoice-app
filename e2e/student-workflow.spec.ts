@@ -307,6 +307,7 @@ function resultCardPayload() {
     resultAvailableAt: '2026-08-08T00:00:00Z',
     topCode: 'ICR',
     formattedTopCode: 'I-C-R',
+    recommendations: [{ name: 'BS Information Technology', rank: 1, match: 90 }],
     topDimensions: [{ code: 'I', label: 'Investigative', value: 7 }, { code: 'C', label: 'Conventional', value: 6 }, { code: 'R', label: 'Realistic', value: 5 }],
     dimensions: [{ code: 'R', label: 'Realistic', value: 5 }, { code: 'I', label: 'Investigative', value: 7 }, { code: 'A', label: 'Artistic', value: 2 }, { code: 'S', label: 'Social', value: 3 }, { code: 'E', label: 'Enterprising', value: 4 }, { code: 'C', label: 'Conventional', value: 6 }],
     scoringVersion: 'RIASEC-OQ42-2026-01',
@@ -678,22 +679,52 @@ test('uses the Student header canvas across the assessment', async ({ page }, te
 })
 
 test('lets the Student scroll through the same complete result card', async ({ page }, testInfo) => {
+  test.slow()
   await installStudentApi(page, true)
   await signIn(page)
 
-  await page.getByRole('button', { name: 'Share result' }).first().click()
+  const portrait = page.getByTestId('recommendation-profile-portrait')
+  await expect(portrait).toHaveAttribute('src', /balanced\.png$/)
+  await expect.poll(() => portrait.evaluate((image) => (image as HTMLImageElement).naturalWidth)).toBe(600)
+  await portrait.screenshot({ path: testInfo.outputPath('student-balanced-portrait.png') })
+
+  const result = page.getByRole('button', { name: 'View result card' })
+  const retake = page.getByRole('button', { name: 'Retake assessment', exact: true })
+  const explore = page.getByRole('button', { name: 'Explore programmes', exact: true })
+  await expect(result).toHaveText('Result')
+  await expect(retake).toHaveText('Retake')
+  await expect(explore).toHaveText('Explore')
+
+  const viewport = page.viewportSize()!
+  if (testInfo.project.name === 'mobile-chrome') {
+    await page.setViewportSize({ width: 320, height: viewport.height })
+  }
+  const [resultBox, retakeBox, exploreBox] = await Promise.all(
+    [result, retake, explore].map((button) => button.boundingBox()),
+  )
+  expect(resultBox!.y).toBe(retakeBox!.y)
+  expect(resultBox!.y).toBe(exploreBox!.y)
+  expect(resultBox!.x).toBeGreaterThanOrEqual(0)
+  expect(exploreBox!.x + exploreBox!.width).toBeLessThanOrEqual(page.viewportSize()!.width)
+  await page.setViewportSize(viewport)
+  await result.click()
   const dialog = page.getByRole('dialog')
   await expect(dialog.getByRole('heading', { name: 'RIASEC Interest Profile' })).toBeVisible()
-  await expect(dialog.getByRole('button', { name: 'Download card' })).toBeVisible()
+  await expect(dialog.getByRole('button', { name: 'Download PNG' })).toBeVisible()
+  await expect(dialog.getByRole('button', { name: 'Download PDF' })).toBeVisible()
+  await expect(dialog.getByRole('button', { name: /share result/i })).toHaveCount(0)
   const scrollState = await dialog.evaluate((element) => ({
-    clientHeight: element.clientHeight,
+    clientWidth: element.clientWidth,
     overflowY: getComputedStyle(element).overflowY,
-    scrollHeight: element.scrollHeight,
+    scrollWidth: element.scrollWidth,
   }))
   expect(scrollState.overflowY).toBe('auto')
-  expect(scrollState.scrollHeight).toBeGreaterThan(scrollState.clientHeight)
-  await dialog.getByText('Conventional').last().scrollIntoViewIfNeeded()
-  await expect(dialog.getByRole('progressbar', { name: 'Conventional: 6 out of 7' })).toBeVisible()
+  expect(scrollState.scrollWidth).toBeLessThanOrEqual(scrollState.clientWidth + 1)
+  await dialog.getByRole('heading', { name: 'Recommended Programme Summary' }).scrollIntoViewIfNeeded()
+  await expect(dialog.getByText('90% interest match')).toBeVisible()
+  const download = page.waitForEvent('download')
+  await dialog.getByRole('button', { name: 'Download PNG' }).click()
+  expect((await download).suggestedFilename()).toMatch(/^assessment-result-.*\.png$/)
   await page.screenshot({ path: testInfo.outputPath('student-result-card-scroll.png') })
 })
 

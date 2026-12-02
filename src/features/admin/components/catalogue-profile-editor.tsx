@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { uploadProgrammeMedia } from "@/features/admin/data/admin-api";
 import { humanize } from "@/features/admin/data/admin-formatters";
+import { apiUrl } from "@/services/api-client";
 
 export function CatalogueProfileEditor({
   payload,
@@ -70,7 +71,7 @@ export function CatalogueProfileEditor({
         [kind === "cover" ? "cover_image_url" : "logo_image_url"]: media.url,
       });
       setMediaMessage(
-        `${kind === "cover" ? "Cover photo" : "Programme logo"} uploaded and ready. Publish the changes to show it on student pages.`,
+        `${kind === "cover" ? "Cover photo" : "Programme logo"} uploaded. Save changes to show it on student pages.`,
       );
     } catch (reason) {
       setFailedUpload({ index, programmeId, kind, file });
@@ -90,7 +91,7 @@ export function CatalogueProfileEditor({
         .filter(({ programme }) => String(programme.id) === programmeId)
     : programmes.map((programme, index) => ({ programme, index }));
   return (
-    <div className="mt-5 space-y-3">
+    <div className={programmeId ? "space-y-3" : "mt-5 space-y-3"}>
       {mediaError ? (
         <div
           role="alert"
@@ -145,10 +146,17 @@ export function CatalogueProfileEditor({
       ) : null}
       {visibleProgrammes.map(({ programme, index }) => {
         const id = String(programme.id);
-        const open = openId === id;
+        const open = Boolean(programmeId) || openId === id;
         return (
-          <section key={id} className="border-t border-border pt-4">
-            <button
+          <section key={id} className={programmeId ? "" : "border-t border-border pt-4"}>
+            {programmeId ? (
+              <div className="flex min-h-12 items-center">
+                <span>
+                  <strong className="block font-display text-lg">{String(programme.short_label)}</strong>
+                  <span className="text-sm text-muted-foreground">{String(programme.display_name)}</span>
+                </span>
+              </div>
+            ) : <button
               type="button"
               className="flex min-h-12 w-full items-center justify-between gap-4 text-left"
               onClick={() => setOpenId(open ? null : id)}
@@ -163,20 +171,31 @@ export function CatalogueProfileEditor({
                 </span>
               </span>
               <Badge variant={open ? "secondary" : "outline"}>
-                {open ? "Open" : "Manage"}
+                {open ? "Hide details" : "Show details"}
               </Badge>
-            </button>
+            </button>}
             {open ? (
               <div className="mt-5 space-y-7">
                 <ProtectedProgrammeFacts programme={programme} />
+                {programmeId ? <div className="flex flex-col gap-4">
+                  <h4 className="font-semibold">Programme information</h4>
+                  {([
+                    ['description', 'Description'],
+                    ['learning_areas', 'Learning areas'],
+                    ['career_directions', 'Career directions'],
+                  ] as const).map(([field, label]) => (
+                    <div key={field} className="flex flex-col gap-1.5">
+                      <Label htmlFor={`${id}-${field}`}>{label}{field !== 'description' ? ' (one per line)' : ''}</Label>
+                      <textarea id={`${id}-${field}`} className="min-h-24 w-full rounded-xs border border-input bg-background p-3 text-sm" value={field === 'description' ? String(programme[field] ?? '') : asStringList(programme[field]).join('\n')} onChange={(event) => updateProgramme(index, { [field]: field === 'description' ? event.target.value : event.target.value.split('\n') })} />
+                    </div>
+                  ))}
+                </div> : null}
                 <div>
                   <h4 className="text-sm font-semibold">
                     Images shown to students
                   </h4>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Choose a JPEG, PNG, or WebP up to 5 MB. Confirm the preview,
-                    review all pending changes, then publish the full catalogue
-                    draft.
+                    JPEG, PNG, or WebP · up to 5 MB
                   </p>
                   <div className="mt-3 grid gap-4 md:grid-cols-2">
                     <MediaField
@@ -217,6 +236,7 @@ function ProtectedProgrammeFacts({
   const areas = asStringList(programme.learning_areas);
   const careers = asStringList(programme.career_directions);
   const profile = asStringList(programme.riasec_profile);
+  const adminGuidance = programme.admin_guidance && typeof programme.admin_guidance === 'object' ? programme.admin_guidance as Record<string, unknown> : null;
 
   return (
     <section
@@ -229,7 +249,7 @@ function ProtectedProgrammeFacts({
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary-ink">
-            Protected source-controlled facts
+            Programme reference
           </p>
           <h4
             id={`${String(programme.id)}-protected-heading`}
@@ -238,9 +258,7 @@ function ProtectedProgrammeFacts({
             {String(programme.display_name ?? "Programme information")}
           </h4>
           <p className="mt-1 text-sm text-muted-foreground">
-            Programme identity, CMO-grounded content, recorded majors, and the
-            RIASEC profile are read-only here. Corrections require an updated
-            authoritative source and a new controlled catalogue version.
+            Identity and RIASEC profile are read-only.
           </p>
         </div>
       </div>
@@ -278,13 +296,13 @@ function ProtectedProgrammeFacts({
       </dl>
       <div className="mt-4 grid gap-5 lg:grid-cols-2">
         <div>
-          <h5 className="text-sm font-semibold">CMO-grounded summary</h5>
+          <h5 className="text-sm font-semibold">Current summary</h5>
           <p className="mt-1 text-sm leading-6 text-muted-foreground">
             {String(programme.description ?? "No description recorded.")}
           </p>
         </div>
         <div>
-          <h5 className="text-sm font-semibold">Source</h5>
+          <h5 className="text-sm font-semibold">Original source</h5>
           <p className="mt-1 text-sm text-muted-foreground">
             {String(
               source?.reference ?? source?.note ?? "Source review is pending.",
@@ -301,11 +319,12 @@ function ProtectedProgrammeFacts({
               <ExternalLink aria-hidden="true" className="size-3" />
             </a>
           ) : null}
+          {adminGuidance?.source ? <p className="mt-2 text-sm text-muted-foreground">Administrator update source: {String(adminGuidance.source)}{adminGuidance.updated_at ? ` · ${new Date(String(adminGuidance.updated_at)).toLocaleDateString()}` : ''}</p> : null}
         </div>
       </div>
       <div className="mt-4 grid gap-5 sm:grid-cols-2">
         <ProtectedList title="Learning areas" items={areas} />
-        <ProtectedList title="CMO career directions" items={careers} />
+        <ProtectedList title="Current career directions" items={careers} />
       </div>
     </section>
   );
@@ -352,28 +371,28 @@ function MediaField({
   onFile: (file?: File) => void;
 }) {
   return (
-    <div className="rounded-xs bg-secondary p-4">
-      <div className="flex items-center gap-3">
+    <div className="rounded-xs border border-border bg-background p-4">
+      <div className="flex flex-col gap-3">
+        <Label htmlFor={id} className="font-semibold">{label}</Label>
         {preview ? (
           <img
-            src={preview}
+            src={preview.startsWith('/storage/') ? apiUrl(preview) : preview}
             alt=""
-            className="size-16 rounded-xs bg-white object-cover"
+            className={id.endsWith('-logo') ? "h-32 w-full rounded-xs bg-secondary/40 object-contain p-3" : "h-32 w-full rounded-xs bg-secondary/40 object-cover"}
           />
         ) : (
-          <span className="flex size-16 items-center justify-center rounded-xs bg-background text-muted-foreground">
+          <span className="flex h-32 w-full items-center justify-center rounded-xs bg-secondary/40 text-muted-foreground">
             <ImageUp aria-hidden="true" />
           </span>
         )}
         <div className="min-w-0">
-          <Label htmlFor={id}>{label}</Label>
           <Input
             id={id}
             type="file"
             accept="image/jpeg,image/png,image/webp"
             disabled={busy}
             onChange={(event) => onFile(event.target.files?.[0])}
-            className="mt-2"
+            className="w-full"
           />
         </div>
       </div>

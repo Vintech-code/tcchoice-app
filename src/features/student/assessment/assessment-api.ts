@@ -101,6 +101,7 @@ interface ResultCardData {
   profileVariantVersion?: string
   profileVariants?: AssessmentProfileVariant[]
   dimensions: ResultDimension[]
+  recommendations?: { name: string; rank: number; match: number }[]
   scoringVersion: string
   guidanceVersion: string
   disclaimer: string
@@ -284,13 +285,6 @@ function getAssessmentHistory(): Promise<AssessmentHistoryResponse> {
   })
 }
 
-async function shareAssessmentResult(sessionId: number): Promise<{ shareToken: string; shareUrl: string; sharedAt: string }> {
-  return assessmentRequest<{ shareToken: string; shareUrl: string; sharedAt: string }>(
-    `/api/v1/student/assessments/riasec/sessions/${sessionId}/share`,
-    { method: 'POST' },
-  )
-}
-
 async function getAssessmentResultCard(sessionId: number): Promise<ResultCardData> {
   return assessmentRequest<ResultCardData>(
     `/api/v1/student/assessments/riasec/sessions/${sessionId}/card`,
@@ -320,7 +314,6 @@ export {
   submitAssessmentSession,
   retryAssessmentResult,
   getAssessmentHistory,
-  shareAssessmentResult,
   getAssessmentResultCard,
   getSharedResult,
 }

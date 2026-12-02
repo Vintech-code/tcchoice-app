@@ -65,7 +65,7 @@ function AdminWorkspaceRoute() {
         onSelectModule={(id) =>
           navigate(id === "overview" ? "/admin" : `/admin/${id}`)
         }
-        onExit={() => void signOut().finally(() => navigate("/admin/login"))}
+        onExit={() => signOut().finally(() => navigate("/admin/login"))}
       >
         {content}
         </WorkspacePreview>

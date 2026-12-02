@@ -14,6 +14,20 @@ Administrators govern programme content and media, review catalogue source evide
 
 ## Priority workstreams
 
+My Matches places **Result** next to the assessment summary. The card offers PNG and PDF downloads for sharing as attachments.
+
+Student My Matches selects among the seven supplied portraits using the leading RIASEC area or the Balanced fallback for tied and unavailable profiles.
+
+Student landing page paragraph copy is more compact, and How It Works and FAQ use the same solid secondary section background.
+
+The Student landing page Home section displays “Explore your interests” and “Discover your direction” in Bungee, using cream and green banners based on the supplied artwork.
+
+The shared assessment result card now uses the saved attempt's programme recommendation summary in place of the six-dimension breakdown. See the [result-card implementation record](docs/note/2026-11-16-shared-assessment-result-card.md) for the signed-in and public sharing boundaries.
+
+### Result-card downloads and sign-out confirmation — 2026-12-02
+
+**Progress:** Both workspaces use the corrected shared card capture, offer PNG and PDF downloads, and confirm explicit sign-out. See the [implementation record](docs/note/2026-11-16-shared-assessment-result-card.md). Live deployment remains pending.
+
 ### Repository maintainability — 2026-09-13
 
 **Progress / sprint: COMPLETED.** The repository-wide audit is recorded in `docs/architecture/codebase-audit-2026-09-13.md`. The completed slice preserves the `apps/web` and `apps/api` application boundary, introduces current documentation categories, centralizes frontend API transport, extracts Administrator reporting/presentation services, removes verified unreachable code and assets, retires the unused Laravel Vite welcome scaffold, and aligns stale tests with approved policy. Laravel formatting and all 116 backend tests pass; frontend lint, all 135 enabled unit/component tests, the production build, and all 28 desktop/mobile Playwright cases pass. Detailed evidence is recorded in `docs/note/2026-09-13-codebase-refactor.md`.
@@ -38,7 +52,19 @@ Administrators govern programme content and media, review catalogue source evide
 
 **Remaining evidence:** Apply `2026_09_30_000000_remove_in_app_notifications` through Artisan after the target environment's required backup; it is currently pending locally. The full Laravel suite and frontend production build pass. Focused shell tests and changed-file lint pass. Full frontend tests retain three unrelated failures, full lint retains two unrelated Fast Refresh violations, the architecture check remains blocked by the unresolved `api`/`web` to `backend`/`frontend` relocation, and the in-app browser was unavailable.
 
+### Administrator Activity notification center and detail refinement — 2026-11-30
+
+The Administrator bell also shows pending Student COR submissions and anonymous recommendation feedback. See the [implementation record](docs/note/2026-11-30-admin-activity-notifications-and-details.md#student-submissions-in-the-bell) for the API, read-state behavior, and validation status.
+
+**Progress / sprint: COMPLETED with focused automated and desktop/mobile browser validation.** By repository-owner direction, the Administrator top bar now presents a compact notification center backed only by sanitized records from the existing protected Activity endpoint. Read state is browser-local, the full Activity page remains authoritative, and the removed notification tables, producers, endpoints, and dispatch jobs remain removed. This supersedes only the earlier no-Administrator-bell presentation boundary; the Student workspace still has no notification feed.
+
+The Activity page now supports record-type filtering and shows safe server summaries, plain-language categories, and exact timestamps without raw metadata or internal subject references. The redundant `Print report` action is removed from the Administrator Student record; the shared recorded-result view and its supported download action remain unchanged.
+
+**Evidence and remaining boundary:** Focused frontend component tests, production build, changed-file lint, the backend safe-audit contract test, and focused Playwright checks in desktop and mobile Chrome pass. The repository architecture command remains blocked by its existing stale `C:\MyProjects\apps\frontend\src` path. The broader Admin Playwright scenario still contains unrelated stale Reports-page heading assertions; the focused scenario validates this slice independently.
+
 ### Public Student entry
+
+- **IN PROGRESS — mobile installation.** The repository owner approved browser-based PWA installation of the existing web application. Local validation and phone release checks are tracked in the [PWA delivery record](docs/note/2026-11-30-mobile-pwa.md).
 
 - Open `/` at the approved Student-oriented landing page while retaining dedicated `/student/login` and `/admin/login` portals.
 - Use the supplied `assets/images/landing-image-bg.png` as decorative hero artwork beside original project-specific decision-support copy.
@@ -99,7 +125,7 @@ Administrators govern programme content and media, review catalogue source evide
 - **Progress / sprint: IN PROGRESS for public landing mobile guidance presentation on 2026-11-17.** The What We Provide section now renders statically instead of reserving a blank mobile region while waiting for its scroll-reveal observer, and its former cards use the repository-owner-supplied compass, clipboard, chart, and document PNGs in the same open, image-led pattern as RIASEC. Focused component, lint, architecture, build, and mobile browser validation pass; final keyboard and contrast review remains pending.
 - **Progress / sprint: IN PROGRESS for the public landing ready CTA on 2026-11-17.** The former rounded image-balanced banner no longer shows the two-Student avatar artwork. It now uses a centered, full-width pale-green guidance band with the existing sign-in and registration actions. Focused component, lint, architecture, build, and desktop/mobile browser validation pass; final keyboard and contrast review remains pending.
 - **Progress / sprint: IN PROGRESS for the public landing footer wordmark on 2026-11-17.** The former giant low-opacity logo watermark is replaced by an oversized, bold native-text `TCCHOICE` wordmark beneath the compact factual footer columns. Focused component, lint, architecture, build, and desktop/mobile browser validation pass; final keyboard-focus and complete-page contrast review remain pending.
-- **Progress / sprint: IN PROGRESS for differentiated public landing motion, performance-refined on 2026-11-18.** Home, What We Provide, How It Works, RIASEC, and FAQ retain distinct rise/scale, alternating rotation, opposing lateral entry, fan, and cascade treatments, now using transform-only 420–540ms transitions and 30–155ms staggers. Blur, filter, clip-path, persistent `will-change`, nested PNG entrance transforms, long travel distances, and section-wide opacity fades are removed to reduce mobile rendering cost. Focused component, ESLint, architecture, production build, desktop/mobile Chrome choreography, transform-only implementation, reduced-motion, and horizontal-overflow checks pass; final keyboard-focus and complete-page contrast review remain pending.
+- Public landing redesign and Framer Motion migration covers the hero, guidance cards, journey, RIASEC, FAQ, closing action, and footer. Each entrance runs once with short transform motion and reduced-motion support.
 - **Progress / sprint: IN PROGRESS for Student sign-in subtitle alignment on 2026-11-16.** The public Student sign-in modal now uses the single centered supporting line `Sign in to access your`; the former `assessment & recommendations.` line is removed by repository-owner direction. Focused component validation passes; rendered desktop/mobile review remains pending.
 - Keep assessment, result, history, programme exploration, saved programmes, and profile actions accessible on desktop and mobile.
 - **Progress / sprint: IMPLEMENTED with browser validation for the shared assessment result card on 2026-11-16.** Student and Administrator dialogs now scroll within the viewport, expose the same clearer recorded-result layout, and download the complete card as a high-resolution PNG instead of opening a PDF/print flow. The separate interpretation and version-details panel is intentionally omitted by repository-owner direction.

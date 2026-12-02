@@ -1,4 +1,4 @@
-import { BookOpenCheck, History, Share2 } from "lucide-react";
+import { BookOpenCheck, History } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 import { EmptyState, ErrorState, LoadingState, ScrollToTopButton } from "@/components/shared";
@@ -146,12 +146,12 @@ function StudentRecommendationResultsPage({
             profile={profile}
             snapshot={snapshot}
             canRetake={Boolean(onOpenAssessment)}
-            canShare={Boolean(results.assessment?.id ?? assessmentSessionId)}
+            canViewResultCard={Boolean(results.assessment?.id ?? assessmentSessionId)}
             resultCardLoading={results.resultCardLoading}
             resultCardError={results.resultCardError}
             onRetake={() => results.setRetakeOpen(true)}
             onExploreProgrammes={exploreProgrammes}
-            onShareResult={results.shareResult}
+            onViewResultCard={results.openResultCard}
           />
           {profile ? <RecommendationProfilePanel result={profile} /> : null}
           {profile ? (
@@ -167,31 +167,6 @@ function StudentRecommendationResultsPage({
           snapshot={snapshot}
           onSelectCourse={setSelectedCourse}
         />
-
-        <div className="mt-8 flex justify-end">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={results.shareResult}
-            disabled={
-              results.resultCardLoading ||
-              !(results.assessment?.id ?? assessmentSessionId)
-            }
-            className="gap-2"
-          >
-            <Share2 aria-hidden="true" className="size-4" />
-            {results.resultCardLoading ? "Loading result" : "Share result"}
-          </Button>
-        </div>
-
-        {results.resultCardError ? (
-          <p
-            role="alert"
-            className="mt-3 text-sm font-medium text-destructive-ink"
-          >
-            {results.resultCardError}
-          </p>
-        ) : null}
 
         {results.retakeError ? (
           <p

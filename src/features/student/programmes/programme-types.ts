@@ -47,7 +47,7 @@ interface StudentProgramme {
   contentVersion?: string | null
   degreeType?: string
   duration?: {
-    status: 'ched_psg' | 'needs_tcc_confirmation'
+    status: 'ched_psg' | 'needs_tcc_confirmation' | 'owner_reported'
     display: string
     source_name?: string
     source_url?: string

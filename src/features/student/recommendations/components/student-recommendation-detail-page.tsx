@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import type { AssessmentDisplayResult } from "@/features/student/assessment/assessment-types";
 import { getProgrammeImages } from "@/features/student/programmes/programme-images";
 import { programmeMediaStyle } from "@/features/student/programmes/programme-media-position";
+import { apiUrl } from "@/services/api-client";
 import { CareerDirectionsSection } from "@/features/student/programmes/components/career-directions-section";
 import { RecommendationFitExplanations } from "@/features/student/recommendations/components/recommendation-fit-explanations";
 import { ProgrammeEntranceGroupGuidance } from "@/features/student/recommendations/components/programme-entrance-group-guidance";
@@ -59,8 +60,8 @@ function StudentRecommendationDetailPage({
   const circleOffset =
     circleLength * (1 - Math.min(Math.max(course.match, 0), 100) / 100);
   const fallback = getProgrammeImages(course.id);
-  const cover = course.coverImageUrl || fallback.cover;
-  const logo = course.logoImageUrl || fallback.logo;
+  const cover = course.coverImageUrl ? apiUrl(course.coverImageUrl) : fallback.cover;
+  const logo = course.logoImageUrl ? apiUrl(course.logoImageUrl) : fallback.logo;
   const coverStyle = course.coverImageUrl
     ? programmeMediaStyle(course.coverImagePosition)
     : undefined;

@@ -6,7 +6,6 @@ import {
   Mail,
   MapPin,
   Phone,
-  Printer,
   Radar,
 } from "lucide-react";
 
@@ -338,30 +337,11 @@ export function AdminStudentDetailPage({
                         {student.savedProgrammeCount === 1 ? "" : "s"}
                       </span>
                     </div>
-                    {student.enrollment ? (
-                      <AdminStudentEnrollmentPanel
-                        studentId={student.id}
-                        enrollment={student.enrollment}
-                        onUpdated={resource.retry}
-                      />
-                    ) : null}
                   </div>
                 </div>
 
-                {/* Right upper corner: Big RIASEC Profile & Print Button (No card container) */}
+                {/* Right upper corner: Big RIASEC Profile (No card container) */}
                 <div className="flex flex-col items-start lg:items-end gap-3 shrink-0">
-                  {/* Print report button */}
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="gap-2 font-semibold text-xs shadow-sm print:hidden hover:bg-primary/10 hover:text-primary-ink transition-colors cursor-pointer"
-                    onClick={() => window.print()}
-                    title="Print student report"
-                  >
-                    <Printer className="size-3.5 text-primary" />
-                    Print report
-                  </Button>
-
                   {/* Big RIASEC Typography without card wrapper */}
                   <div className="flex flex-col items-start lg:items-end">
                     <span className="font-label text-xs font-bold uppercase tracking-wider text-muted-foreground">
@@ -378,6 +358,13 @@ export function AdminStudentDetailPage({
                   </div>
                 </div>
               </div>
+              {student.enrollment ? (
+                <AdminStudentEnrollmentPanel
+                  studentId={student.id}
+                  enrollment={student.enrollment}
+                  onUpdated={resource.retry}
+                />
+              ) : null}
             </section>
 
             {/* 4. RIASEC score breakdown */}

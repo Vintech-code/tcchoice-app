@@ -19,6 +19,7 @@ async function installAdminApi(page: Page, initiallyAuthenticated = false) {
   await page.route('**/sanctum/csrf-cookie', (route) => route.fulfill({ status: 204 }))
   await page.route('**/api/v1/**', (route) => {
     const path = new URL(route.request().url()).pathname
+    if (path === '/api/v1/admin/student-notifications') return json(route, { data: { cor: { count: 0, latestAt: null }, feedback: { count: 0, latestAt: null } } })
     if (path === '/api/v1/auth/session') return json(route, { user: authenticated ? { ...adminUser, photoUrl: adminPhotoUrl } : null })
     if (path === '/api/v1/auth/login') { authenticated = true; return json(route, { user: adminUser }) }
     if (path === '/api/v1/auth/authorize/admin') return json(route, { authorized: true, portal: 'admin' })
@@ -41,13 +42,13 @@ async function installAdminApi(page: Page, initiallyAuthenticated = false) {
     if (path === '/api/v1/auth/admin-invitation/accept') return json(route, { data: { accepted: true }, message: 'Your Administrator account is ready.' })
     if (path === '/api/v1/admin/overview') return json(route, { data: { students: 1, assessments: 1, completed: 1, inProgress: 0, needsAttention: 0, recommendations: 1, funnel: { registered: 1, entranceDeclared: 1, assessmentStarted: 1, inProgress: 0, processing: 0, resultAvailable: 1 }, operationalAttention: { processingFailures: 0 }, recentActivity: [assessment] } })
     if (path === '/api/v1/admin/students') return json(route, { data: { items: [student], pagination: { currentPage: 1, lastPage: 1, perPage: 20, total: 1, from: 1, to: 1 } } })
-    if (path === '/api/v1/admin/students/10') return json(route, { data: { id: 10, name: 'Ana Santos', email: 'ana@example.test', accountStatus: 'active', savedProgrammeCount: 1, profile: { idNumber: '12345678', birthDate: '2007-04-18', age: 19, phone: '+63 917 842 1928', addressLine: 'Zone 2', barangay: 'Poblacion', municipality: 'Tagoloan', province: 'Misamis Oriental' }, attempts: [{ ...assessment, dimensions: [{ code: 'R', label: 'Realistic', value: 16 }, { code: 'I', label: 'Investigative', value: 23 }, { code: 'A', label: 'Artistic', value: 14 }, { code: 'S', label: 'Social', value: 12 }, { code: 'E', label: 'Enterprising', value: 10 }, { code: 'C', label: 'Conventional', value: 21 }], recommendations: [{ id: 'bs-information-technology', rank: 1, code: 'BSIT', name: 'BS Information Technology', match: 90 }, { id: 'bs-business-administration', rank: 2, code: 'BSBA', name: 'BS Business Administration', match: 82 }, { id: 'bachelor-library-information-science', rank: 3, code: 'BLIS', name: 'Bachelor of Library and Information Science', match: 76 }] }] } })
-    if (path === '/api/v1/admin/students/10/attempts/1/card') return json(route, { data: resultCard })
+    if (path === '/api/v1/admin/students/10') return json(route, { data: { id: 10, name: 'Ana Santos', email: 'ana@example.test', accountStatus: 'active', savedProgrammeCount: 1, enrollment: { enrolledProgrammeId: 'bs-information-technology', enrolledProgrammeName: 'BS Information Technology', studentIdNumber: '12345678', corReference: null, hasCorFile: true, corFileUrl: '/api/v1/enrollment-cor/10', verificationStatus: 'pending' }, profile: { idNumber: '12345678', birthDate: '2007-04-18', age: 19, phone: '+63 917 842 1928', addressLine: 'Zone 2', barangay: 'Poblacion', municipality: 'Tagoloan', province: 'Misamis Oriental' }, attempts: [{ ...assessment, dimensions: [{ code: 'R', label: 'Realistic', value: 16 }, { code: 'I', label: 'Investigative', value: 23 }, { code: 'A', label: 'Artistic', value: 14 }, { code: 'S', label: 'Social', value: 12 }, { code: 'E', label: 'Enterprising', value: 10 }, { code: 'C', label: 'Conventional', value: 21 }], recommendations: [{ id: 'bs-information-technology', rank: 1, code: 'BSIT', name: 'BS Information Technology', match: 90 }, { id: 'bs-business-administration', rank: 2, code: 'BSBA', name: 'BS Business Administration', match: 82 }, { id: 'bachelor-library-information-science', rank: 3, code: 'BLIS', name: 'Bachelor of Library and Information Science', match: 76 }] }] } })
+    if (path === '/api/v1/admin/students/10/attempts/1/card') return json(route, { data: { ...resultCard, recommendations: [{ name: 'BS Information Technology', rank: 1, match: 90 }] } })
     if (path === '/api/v1/admin/programmes') return json(route, { data: { academicYear: '2026-2027', catalogueVersion: 2, catalogueStatus: 'approved_current_scope', programmes: [{ id: 'bs-information-technology', code: 'BSIT', name: 'BS Information Technology', profile: ['I', 'R', 'C'], profileStatus: 'psg_informed_analytical_classification', profileVersion: 'PSG-MATRIX-2026-09-10', eligibilityGroup: 'board', majors: [], description: 'Applies computing technologies to organisational needs.', learningAreas: ['Software development'], learningAreaDescriptions: { 'Software development': 'Design and maintain applications.' }, learningAreaTopics: { 'Software development': ['Programming'] }, careerDirections: ['Software development'], requirements: ['Meet published admission requirements.'], readinessPrompt: 'Discuss your interest in technology.', contentVersion: 'GUIDANCE-1', degreeType: "Bachelor's degree", duration: { status: 'ched_psg', display: '4 years', source_name: 'CHED source', source_url: 'https://ched.gov.ph/' }, salary: { status: 'not_published', display: 'Not published' }, jobGrowth: { status: 'not_published', display: 'Not published' }, outlookVersion: 'PH-1', coverImageUrl: null, logoImageUrl: null, monitoring: { savedByStudents: 1 } }] } })
     if (path === '/api/v1/admin/configurations/catalogue') return json(route, { data: { kind: 'catalogue', runtime: { programmes: [catalogueProgramme] }, versions: [{ id: 7, kind: 'catalogue', version: 3, status: 'draft', academicYear: '2026-2027', payload: { programmes: [catalogueProgramme] }, createdBy: 'Admin User', publishedBy: null, createdAt: '2026-09-12T12:00:00+08:00', publishedAt: null }] } })
     if (path === '/api/v1/admin/reports') return json(route, { data: { generatedAt: '2026-08-08T12:00:00+08:00', from: null, to: null, scope: 'institution', enrollmentAlignment: { programs: [{ programmeId: 'bs-information-technology', programmeCode: 'BSIT', programmeName: 'BS Information Technology', recommended: 1, aligned: 1, notAligned: 0, unallocated: 0, alignmentRate: 100 }], overall: { recommended: 1, aligned: 1, notAligned: 0, unallocated: 0, alignmentRate: 100 } } } })
     if (path === '/api/v1/admin/feedback') return json(route, { data: { generatedAt: '2026-08-08T12:00:00+08:00', from: null, to: null, publishedResponseCount: 2, publishedRespondentCount: 1, eligibleProgrammeCount: 2, commentCount: 1, respondents: [{ respondentNumber: 1, responseCount: 2, commentCount: 1, averageRating: 4.5, latestUpdatedAt: '2026-08-08T11:00:00+08:00', programmeFeedback: [{ programmeId: 'bs-information-technology', programmeName: 'BS Information Technology', rating: 4, comment: 'This recommendation reflects my interests in technology.', updatedAt: '2026-08-08T11:00:00+08:00' }, { programmeId: 'bachelor-library-information-science', programmeName: 'Bachelor of Library and Information Science', rating: 5, comment: null, updatedAt: '2026-08-08T10:00:00+08:00' }], resultSets: [{ resultSetNumber: 1, resultDate: '2026-08-08T09:00:00+08:00', recommendationCount: 3, feedbackCount: 2, recommendations: [{ programmeId: 'bs-information-technology', programmeCode: 'BSIT', programmeName: 'BS Information Technology', rank: 1, match: 90, feedback: { rating: 4, comment: 'This recommendation reflects my interests in technology.', updatedAt: '2026-08-08T11:00:00+08:00' } }, { programmeId: 'bachelor-library-information-science', programmeCode: 'BLIS', programmeName: 'Bachelor of Library and Information Science', rank: 2, match: 88.57, feedback: { rating: 5, comment: null, updatedAt: '2026-08-08T10:00:00+08:00' } }, { programmeId: 'bs-business-administration-financial-management', programmeCode: 'BSBA-FM', programmeName: 'BS Business Administration - Financial Management', rank: 3, match: 82.86, feedback: null }] }] }], programmes: [{ programmeId: 'bs-information-technology', programmeName: 'BS Information Technology', respondentCount: 1, averageRating: 4, ratingDistribution: { '1': 0, '2': 0, '3': 0, '4': 1, '5': 0 } }, { programmeId: 'bachelor-library-information-science', programmeName: 'Bachelor of Library and Information Science', respondentCount: 1, averageRating: 5, ratingDistribution: { '1': 0, '2': 0, '3': 0, '4': 0, '5': 1 } }], comments: [{ programmeId: 'bs-information-technology', programmeName: 'BS Information Technology', rating: 4, comment: 'This recommendation reflects my interests in technology.', updatedAt: '2026-08-08T11:00:00+08:00' }] } })
-    if (path === '/api/v1/admin/activity') return json(route, { data: { items: [{ id: 1, actorId: 2, actor: 'Admin User', action: 'configuration.published', createdAt: '2026-08-08T12:00:00+08:00' }], pagination: { currentPage: 1, lastPage: 1, perPage: 25, total: 1, from: 1, to: 1 }, filters: { actors: [{ id: 2, name: 'Admin User' }], actions: ['configuration.published'] } } })
+    if (path === '/api/v1/admin/activity') return json(route, { data: { items: [{ id: 1, actorId: 2, actor: 'Admin User', action: 'configuration.published', subjectType: 'configuration_version', summary: 'Catalogue version 2 published with 2 programme records changed.', createdAt: '2026-08-08T12:00:00+08:00' }], pagination: { currentPage: 1, lastPage: 1, perPage: 25, total: 1, from: 1, to: 1 }, filters: { actors: [{ id: 2, name: 'Admin User' }], actions: ['configuration.published'], subjectTypes: ['configuration_version'] } } })
     if (path === '/api/v1/admin/administrators') return json(route, { data: { administrators: [{ id: 2, name: 'Admin User', email: 'admin@example.test', accountStatus: 'active', canManageAdministrators: true, lastActiveAt: '2026-09-14T08:00:00Z', createdAt: '2026-09-01T08:00:00Z' }, { id: 3, name: 'Records Administrator', email: 'records@example.test', accountStatus: 'suspended', canManageAdministrators: false, lastActiveAt: null, createdAt: '2026-09-02T08:00:00Z' }], invitations: [{ id: 7, name: 'Pending Administrator', email: 'pending@example.test', status: 'pending', canManageAdministrators: false, invitedBy: 'Admin User', expiresAt: '2026-09-15T08:00:00Z', sentAt: '2026-09-14T08:00:00Z', createdAt: '2026-09-14T08:00:00Z' }] } })
     return json(route, { data: [] })
   })
@@ -131,31 +132,63 @@ test('shows an uploaded Administrator photo and uses the full profile canvas', a
   await page.screenshot({ path: testInfo.outputPath('admin-profile-full-width.png'), fullPage: true })
 })
 
-test('scrolls and downloads the complete Administrator result card as an image', async ({ page }, testInfo) => {
+test('confirms Administrator sign-out before ending the session', async ({ page }) => {
+  await installAdminApi(page, true)
+  let signOutRequests = 0
+  await page.route('**/api/v1/auth/logout', (route) => {
+    signOutRequests += 1
+    return json(route, { message: 'Signed out.' })
+  })
+  await page.goto('/admin')
+  const openSignOut = async () => {
+    await page.getByRole('button', { name: 'Open user menu' }).click()
+    await page.getByRole('menuitem', { name: 'Sign out' }).click()
+  }
+  const dialog = page.getByRole('alertdialog', { name: 'Sign out?' })
+  await openSignOut()
+  await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  expect(signOutRequests).toBe(0)
+  await openSignOut()
+  await dialog.getByRole('button', { name: 'Sign out' }).click()
+  await expect(page).toHaveURL(/\/admin\/login$/)
+  expect(signOutRequests).toBe(1)
+})
+
+test('scrolls and downloads the complete Administrator result card as PNG and PDF', async ({ page }, testInfo) => {
+  test.slow()
   await installAdminApi(page, true)
   await page.goto('/admin/students/10', { waitUntil: 'domcontentloaded' })
   await page.getByRole('button', { name: 'View Result Card' }).click()
 
   const dialog = page.getByRole('dialog')
   await expect(dialog.getByRole('heading', { name: 'RIASEC Interest Profile' })).toBeVisible()
-  await expect(dialog.getByRole('button', { name: 'Download card' })).toBeVisible()
+  await expect(dialog.getByRole('button', { name: 'Download PNG' })).toBeVisible()
   const scrollState = await dialog.evaluate((element) => ({
-    clientHeight: element.clientHeight,
+    clientWidth: element.clientWidth,
     overflowY: getComputedStyle(element).overflowY,
-    scrollHeight: element.scrollHeight,
+    scrollWidth: element.scrollWidth,
   }))
   expect(scrollState.overflowY).toBe('auto')
-  expect(scrollState.scrollHeight).toBeGreaterThan(scrollState.clientHeight)
+  expect(scrollState.scrollWidth).toBeLessThanOrEqual(scrollState.clientWidth + 1)
 
-  await dialog.getByText('Conventional').last().scrollIntoViewIfNeeded()
-  await expect(dialog.getByRole('progressbar', { name: 'Conventional: 6 out of 7' })).toBeVisible()
+  await dialog.getByRole('heading', { name: 'Recommended Programme Summary' }).scrollIntoViewIfNeeded()
+  await expect(dialog.getByText('90% interest match')).toBeVisible()
   await page.screenshot({ path: testInfo.outputPath('admin-result-card-scroll.png') })
 
   const [download] = await Promise.all([
     page.waitForEvent('download'),
-    dialog.getByRole('button', { name: 'Download card' }).click(),
+    dialog.getByRole('button', { name: 'Download PNG' }).click(),
   ])
   expect(download.suggestedFilename()).toBe('assessment-result-ASMT-000001-attempt-1.png')
+  await download.saveAs(testInfo.outputPath('assessment-result.png'))
+  const [pdf] = await Promise.all([
+    page.waitForEvent('download'),
+    dialog.getByRole('button', { name: 'Download PDF' }).click(),
+  ])
+  expect(pdf.suggestedFilename()).toBe('assessment-result-ASMT-000001-attempt-1.pdf')
+  await pdf.saveAs(testInfo.outputPath('assessment-result.pdf'))
 })
 
 test('Programme governance protects sourced facts and declares full-draft publishing', async ({ page }) => {
@@ -239,6 +272,12 @@ test('Admin workspace is responsive, accessible, and navigable', async ({ page }
   await page.getByRole('button', { name: 'Sign in' }).click()
 
   await expect(page.getByRole('heading', { name: 'System overview' })).toBeVisible()
+  await page.getByRole('button', { name: 'Open notifications' }).click()
+  await expect(page.getByRole('heading', { name: 'Notifications' })).toBeVisible()
+  await expect(page.getByText('Catalogue version 2 published with 2 programme records changed.')).toBeVisible()
+  await page.getByRole('button', { name: 'Mark all read' }).click()
+  await expect(page.getByRole('button', { name: 'Open notifications' })).not.toHaveAccessibleName(/unread/i)
+  await page.keyboard.press('Escape')
   await expect(page.getByRole('contentinfo')).toHaveCount(0)
   consoleErrors.length = 0
   await expect(page.getByRole('heading', { name: 'Recent Students' })).toBeVisible()
@@ -304,6 +343,7 @@ test('Admin workspace is responsive, accessible, and navigable', async ({ page }
   await expect(page.getByRole('heading', { name: 'Assessment history and evidence' })).toHaveCount(0)
   await expect(page.getByRole('heading', { name: 'Assessment context' })).toHaveCount(0)
   await expect(page.getByTestId('student-resume-card')).toHaveCount(1)
+  await expect(page.getByRole('button', { name: 'Print report' })).toHaveCount(0)
   const detailOverflow = await page.evaluate(() => ({
     clientWidth: document.documentElement.clientWidth,
     scrollWidth: document.documentElement.scrollWidth,
@@ -333,6 +373,13 @@ test('Admin workspace is responsive, accessible, and navigable', async ({ page }
       await expect(page.getByRole('heading', { name: 'Recommendation interest-match feedback' })).toHaveCount(0)
       await page.screenshot({ path: testInfo.outputPath('admin-report-redesign.png'), fullPage: true })
     }
+    if (path === '/admin/activity') {
+      await expect(page.getByLabel('Record type')).toBeVisible()
+      await expect(page.getByText('Catalogue version 2 published with 2 programme records changed.')).toBeVisible()
+      await expect(page.getByText('Programme catalogue', { exact: true })).toBeVisible()
+      await expect(page.getByText('catalogue-v2', { exact: true })).toHaveCount(0)
+      await page.screenshot({ path: testInfo.outputPath('admin-activity-details.png'), fullPage: true })
+    }
     const overflow = await page.evaluate(() => ({
       clientWidth: document.documentElement.clientWidth,
       scrollWidth: document.documentElement.scrollWidth,
@@ -350,6 +397,84 @@ test('Admin workspace is responsive, accessible, and navigable', async ({ page }
   }, axe.source)
   expect(accessibility.violations.filter((violation) => ['serious', 'critical'].includes(violation.impact ?? ''))).toEqual([])
   expect(consoleErrors).toEqual([])
+})
+
+test('Admin notifications, Activity details, and Student record actions follow the approved scope', async ({ page }, testInfo) => {
+  test.slow()
+  const consoleErrors: string[] = []
+  page.on('console', (message) => { if (message.type() === 'error') consoleErrors.push(message.text()) })
+  await installAdminApi(page, true)
+  await page.route('**/api/v1/admin/student-notifications', (route) => json(route, { data: {
+    cor: { count: 1, latestAt: '2026-08-09T12:00:00+08:00' },
+    corItems: [
+      { studentId: 10, studentName: 'Ana Santos', photoUrl: '/api/v1/profile-photos/10', status: 'pending', occurredAt: '2026-08-09T12:00:00+08:00' },
+      { studentId: 11, studentName: 'Alex Reyes', photoUrl: null, status: 'verified', occurredAt: '2026-08-10T12:00:00+08:00' },
+    ],
+    feedback: { count: 1, latestAt: '2026-08-10T12:00:00+08:00' },
+  } }))
+  await page.route('**/api/v1/profile-photos/10', (route) => route.fulfill({
+    contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><circle cx="8" cy="8" r="8" fill="green"/></svg>',
+  }))
+
+  await page.goto('/admin')
+  await expect(page.getByRole('heading', { name: 'System overview' })).toBeVisible()
+  await page.getByRole('button', { name: 'Open notifications, 4 unread' }).click()
+  const studentNotification = page.getByRole('button', { name: /Ana Santos.*Pending COR verification/ })
+  await expect(studentNotification).toHaveAttribute('data-unread', 'true')
+  await expect(studentNotification).toHaveAccessibleName(/Unread/)
+  await expect(studentNotification.locator('img[src^="blob:"]')).toBeVisible()
+  await expect(page.getByRole('button', { name: /Alex Reyes.*COR verified/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Recommendation feedback.*1 anonymous feedback submission/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Notifications' })).toBeVisible()
+  await expect(page.getByText('Catalogue version 2 published with 2 programme records changed.')).toBeVisible()
+  await page.getByRole('button', { name: 'Mark all read' }).click()
+  await expect(page.getByRole('button', { name: 'Open notifications' })).not.toHaveAccessibleName(/unread/i)
+  await expect(studentNotification).not.toHaveAttribute('data-unread', 'true')
+  await studentNotification.click()
+  await expect(page).toHaveURL(/\/admin\/students\/10$/)
+  await expect(page.getByRole('heading', { name: 'Ana Santos', exact: true })).toBeVisible()
+  const corReview = page.getByRole('region', { name: 'Enrollment and COR' })
+  await expect(corReview.getByText('BS Information Technology')).toBeVisible()
+  await expect(corReview.getByRole('button', { name: 'View COR' })).toBeVisible()
+  await corReview.getByRole('button', { name: 'Reject COR' }).click()
+  await expect(corReview.getByRole('textbox', { name: 'Reason for rejection' })).toBeVisible()
+  await corReview.getByRole('button', { name: 'Cancel' }).click()
+  const verifyCor = corReview.getByRole('button', { name: 'Verify COR' })
+  await expect(verifyCor).toBeVisible()
+  const headingBox = (await corReview.getByRole('heading').boundingBox())!
+  const statusBox = (await corReview.getByText('Pending review').boundingBox())!
+  const programmeBox = (await corReview.getByText('BS Information Technology').boundingBox())!
+  const verifyBox = (await verifyCor.boundingBox())!
+  expect(statusBox.x - (headingBox.x + headingBox.width)).toBeLessThan(24)
+  if (testInfo.project.name === 'desktop-chrome') {
+    expect(verifyBox.x).toBeGreaterThan(programmeBox.x + programmeBox.width)
+    expect(verifyBox.y).toBeLessThan(programmeBox.y + programmeBox.height)
+  } else {
+    expect(verifyBox.y).toBeGreaterThan(programmeBox.y + programmeBox.height)
+  }
+  await corReview.screenshot({ path: testInfo.outputPath('enrollment-cor-layout.png') })
+  await expect(page.getByRole('button', { name: 'Print report' })).toHaveCount(0)
+
+  await page.goto('/admin/activity')
+  await expect(page.getByRole('heading', { name: 'Admin activity', exact: true })).toBeVisible()
+  await expect(page.getByLabel('Record type')).toBeVisible()
+  await expect(page.getByText('Catalogue version 2 published with 2 programme records changed.')).toBeVisible()
+  await expect(page.getByText('Programme catalogue', { exact: true })).toBeVisible()
+  await expect(page.getByText('catalogue-v2', { exact: true })).toHaveCount(0)
+
+  const overflow = await page.evaluate(() => ({
+    clientWidth: document.documentElement.clientWidth,
+    scrollWidth: document.documentElement.scrollWidth,
+  }))
+  expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.clientWidth)
+
+  const accessibility = await page.evaluate(async (source) => {
+    eval(source)
+    return window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa'] } })
+  }, axe.source)
+  expect(accessibility.violations.filter((violation) => ['serious', 'critical'].includes(violation.impact ?? ''))).toEqual([])
+  expect(consoleErrors).toEqual([])
+  await page.screenshot({ path: testInfo.outputPath('admin-activity-notifications.png'), fullPage: true })
 })
 
 test('Admin reports show verified recommendation enrollment outcomes and alternate programmes', async ({ page }, testInfo) => {
@@ -471,6 +596,7 @@ test('Admin Student detail follows the evidence dossier layout', async ({ page }
   await expect(page.getByRole('heading', { name: 'Assessment history and evidence' })).toHaveCount(0)
   await expect(page.getByRole('heading', { name: 'Assessment context' })).toHaveCount(0)
   await expect(page.getByTestId('student-resume-card')).toHaveCount(1)
+  await expect(page.getByRole('button', { name: 'Print report' })).toHaveCount(0)
   await expect(page.getByText('R · Realistic')).toBeVisible()
   await expect(page.getByText('C · Conventional')).toBeVisible()
 

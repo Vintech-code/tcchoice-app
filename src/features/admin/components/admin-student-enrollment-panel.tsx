@@ -51,24 +51,43 @@ export function AdminStudentEnrollmentPanel({
   }
 
   return (
-    <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-border/80 bg-secondary/30 px-4 py-3 text-xs">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="font-bold text-foreground">
-          Enrolled: {enrollment.enrolledProgrammeId}
-        </span>
-        {enrollment.studentIdNumber ? (
-          <span className="text-muted-foreground">
-            ID: <strong className="font-mono text-foreground">{enrollment.studentIdNumber}</strong>
+    <section className="mt-4 grid gap-x-6 gap-y-3 border-t border-border pt-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center" aria-label="Enrollment and COR">
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          <h2 className="font-display text-base font-bold">Enrollment and COR</h2>
+          <span className={`rounded-full px-2.5 py-1 font-label text-xs font-bold ${
+            status === "verified" ? "bg-success/15 text-success-ink"
+              : status === "rejected" ? "bg-destructive/15 text-destructive-ink"
+                : "bg-warning/15 text-warning-ink"
+          }`}>
+            {status === "verified" ? "Verified" : status === "rejected" ? "Rejected" : "Pending review"}
           </span>
-        ) : null}
-        {enrollment.corReference ? (
-          <span className="text-muted-foreground">
-            COR Ref: <strong className="text-foreground">{enrollment.corReference}</strong>
-          </span>
-        ) : null}
+        </div>
+        <dl className="mt-2.5 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+          <div className="min-w-0">
+            <dt className="text-xs text-muted-foreground">Enrolled programme</dt>
+            <dd className="mt-1 break-words font-semibold">{enrollment.enrolledProgrammeName ?? enrollment.enrolledProgrammeId}</dd>
+          </div>
+          {enrollment.studentIdNumber ? (
+            <div>
+              <dt className="text-xs text-muted-foreground">Student ID</dt>
+              <dd className="mt-1 font-mono font-semibold">{enrollment.studentIdNumber}</dd>
+            </div>
+          ) : null}
+          {enrollment.corReference ? (
+            <div>
+              <dt className="text-xs text-muted-foreground">COR reference</dt>
+              <dd className="mt-1 font-semibold">{enrollment.corReference}</dd>
+            </div>
+          ) : null}
+        </dl>
+      </div>
+      <div className="flex min-w-0 flex-wrap items-center gap-2 lg:max-w-md lg:justify-end print:hidden">
         {enrollment.hasCorFile && enrollment.corFileUrl ? (
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={() => {
               void openProtectedFile(
                 enrollment.corFileUrl!,
@@ -81,41 +100,20 @@ export function AdminStudentEnrollmentPanel({
                 ),
               );
             }}
-            className="inline-flex cursor-pointer items-center gap-1 font-semibold text-primary-ink underline underline-offset-2"
           >
-            <FileText className="size-3.5" />
+            <FileText data-icon="inline-start" aria-hidden="true" />
             View COR
-            <ExternalLink className="size-3" />
-          </button>
+            <ExternalLink data-icon="inline-end" aria-hidden="true" />
+          </Button>
         ) : null}
-        <span
-          className={`rounded-full px-2.5 py-0.5 font-label text-[11px] font-bold ${
-            status === "verified"
-              ? "bg-primary/15 text-primary-ink"
-              : status === "rejected"
-                ? "bg-destructive/15 text-destructive-ink"
-                : "bg-warning/15 text-warning-ink"
-          }`}
-        >
-          {status === "verified"
-            ? "Verified"
-            : status === "rejected"
-              ? "Rejected"
-              : "Pending review"}
-        </span>
-      </div>
-
-      <div className="ml-auto flex flex-wrap items-center gap-2 print:hidden">
-        {status !== "verified" ? (
+        {status !== "verified" && !rejecting ? (
           <Button
             type="button"
             size="sm"
-            variant="outline"
             disabled={saving}
             onClick={() => handleAction("verified")}
-            className="h-7 gap-1 border-primary/30 text-xs font-bold text-primary-ink hover:bg-primary/10"
           >
-            <CheckCircle2 className="size-3.5" />
+            <CheckCircle2 data-icon="inline-start" aria-hidden="true" />
             Verify COR
           </Button>
         ) : null}
@@ -129,19 +127,20 @@ export function AdminStudentEnrollmentPanel({
               setRejecting(true);
               setError(null);
             }}
-            className="h-7 gap-1 border-destructive/30 text-xs font-bold text-destructive-ink hover:bg-destructive/10"
+            className="text-destructive-ink"
           >
-            <XCircle className="size-3.5" />
-            Reject
+            <XCircle data-icon="inline-start" aria-hidden="true" />
+            Reject COR
           </Button>
         ) : (
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex w-full flex-wrap items-center gap-2 lg:justify-end">
             <Input
               type="text"
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="Reason (e.g. Not a valid COR)"
-              className="h-7 w-52 text-xs"
+              aria-label="Reason for rejection"
+              placeholder="Reason for rejection"
+              className="w-full sm:w-64"
             />
             <Button
               type="button"
@@ -149,9 +148,8 @@ export function AdminStudentEnrollmentPanel({
               variant="destructive"
               disabled={saving}
               onClick={() => handleAction("rejected")}
-              className="h-7 text-xs font-bold"
             >
-              Confirm Reject
+              Confirm rejection
             </Button>
             <Button
               type="button"
@@ -162,7 +160,6 @@ export function AdminStudentEnrollmentPanel({
                 setRejecting(false);
                 setError(null);
               }}
-              className="h-7 text-xs"
             >
               Cancel
             </Button>
@@ -171,11 +168,11 @@ export function AdminStudentEnrollmentPanel({
       </div>
 
       {enrollment.verificationNote && status === "rejected" ? (
-        <p className="w-full text-xs text-destructive-ink">
+        <p className="text-xs text-destructive-ink lg:col-span-2">
           Note: {enrollment.verificationNote}
         </p>
       ) : null}
-      {error ? <p className="w-full text-xs font-medium text-destructive-ink">{error}</p> : null}
-    </div>
+      {error ? <p role="alert" className="text-xs font-medium text-destructive-ink lg:col-span-2">{error}</p> : null}
+    </section>
   );
 }

@@ -90,26 +90,23 @@ function ConfigurationWorkflow({
       </p>
     );
 
+  if (programmeId) {
+    return <ProgrammeMediaEditor key={programmeId} programmeId={programmeId} runtime={resource.data.runtime} onPublished={onPublished} />;
+  }
+
   return (
     <section
-      className="border-y border-border bg-background py-5"
+      className="bg-background"
       aria-labelledby="catalogue-governance-heading"
     >
-      <div className="flex flex-col gap-3 px-1 sm:flex-row sm:items-start sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">
-            Controlled programme update
-          </p>
           <h2
             id="catalogue-governance-heading"
-            className="mt-1 font-display text-xl font-semibold"
+            className="font-display text-xl font-semibold"
           >
-            Student enrichment and media
+            Programme details and media
           </h2>
-          <p className="mt-1 max-w-3xl text-sm text-muted-foreground">
-            Official programme facts and recommendation profiles are protected.
-            Editable fields are limited to clearly labelled guidance and media.
-          </p>
         </div>
         {!draft ? (
           <Button
@@ -200,6 +197,37 @@ function ConfigurationWorkflow({
       ) : null}
     </section>
   );
+}
+
+function ProgrammeMediaEditor({ programmeId, runtime, onPublished }: { programmeId: string; runtime: Record<string, unknown>; onPublished?: () => void }) {
+  const [payload, setPayload] = useState(runtime);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const programme = ((payload.programmes as Array<Record<string, unknown>> | undefined) ?? []).find((item) => item.id === programmeId);
+  const baseline = ((runtime.programmes as Array<Record<string, unknown>> | undefined) ?? []).find((item) => item.id === programmeId);
+  const changes: Record<string, unknown> = {};
+  for (const field of ['cover_image_url', 'logo_image_url', 'description', 'learning_areas', 'career_directions']) {
+    if (JSON.stringify(programme?.[field]) !== JSON.stringify(baseline?.[field])) changes[field] = Array.isArray(programme?.[field]) ? (programme[field] as string[]).map((item) => item.trim()).filter(Boolean) : programme?.[field] ?? null;
+  }
+  async function save() {
+    setBusy(true); setError(null); setMessage(null);
+    try {
+      await mutateAdmin(`/programmes/${encodeURIComponent(programmeId)}/media`, 'PUT', changes);
+      setMessage('Changes saved.');
+      onPublished?.();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Changes could not be saved.');
+    } finally { setBusy(false); }
+  }
+  return <section aria-label="Programme details and media">
+    <CatalogueProfileEditor payload={payload} programmeId={programmeId} onChange={(next) => { setPayload(next); setMessage(null); }} />
+    <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-border pt-4">
+      <Button type="button" disabled={busy || !Object.keys(changes).length} onClick={() => void save()}><Save aria-hidden="true" /> {busy ? 'Saving…' : 'Save changes'}</Button>
+      {message ? <p role="status" className="text-sm text-success-ink">{message}</p> : null}
+      {error ? <p role="alert" className="text-sm text-destructive-ink">{error}</p> : null}
+    </div>
+  </section>;
 }
 
 function ConfigurationEditor({
@@ -354,19 +382,15 @@ function ConfigurationEditor({
   }
 
   return (
-    <div className="mt-6 border-t border-border pt-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-            Shared catalogue draft - Version {draft.version}
-          </p>
-          <p className="mt-1 max-w-2xl text-sm">
-            Changes autosave to one shared catalogue draft. Publishing applies
-            every pending programme change in that draft, not only the programme
-            currently open.
-          </p>
+    <div className="mt-5 border-t border-border pt-5">
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-display text-base font-semibold">Catalogue draft <span className="font-label text-sm font-normal text-muted-foreground">· Version {draft.version}</span></h3>
+          <span className={`text-xs font-semibold ${autosaveStatus === "failed" ? "text-destructive-ink" : "text-muted-foreground"}`} role="status">
+            {autosaveStatus === "saved" ? "Saved" : autosaveStatus === "pending" ? "Save pending…" : autosaveStatus === "saving" ? "Saving…" : "Save failed"}
+          </span>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             type="button"
             variant="outline"
@@ -374,7 +398,7 @@ function ConfigurationEditor({
             disabled={busy}
             onClick={() => void previewChanges()}
           >
-            <Eye aria-hidden="true" /> Review changes
+            <Eye aria-hidden="true" /> 1. Review changes
           </Button>
           <Button
             type="button"
@@ -382,14 +406,20 @@ function ConfigurationEditor({
             disabled={busy || !preview?.hasChanges}
             onClick={() => setConfirmOpen(true)}
           >
-            <Send aria-hidden="true" /> Publish full catalogue
+            <Send aria-hidden="true" /> 2. Publish full catalogue
           </Button>
         </div>
+        <p className="text-xs leading-5 text-muted-foreground" role="status">
+          {!preview ? "Review changes before publishing. Publishing applies all pending programme changes." : preview.hasChanges ? "Ready to publish all pending programme changes." : "No changes to publish."}
+        </p>
       </div>
+      {preview ? (
+        <ConfigurationDiffPreview preview={preview} programmeId={programmeId} />
+      ) : null}
       <p className="mt-4 text-xs text-muted-foreground">
         {programmeId ? (
           <>
-            <strong>{programmeScope.selectedFieldCount}</strong> editable field
+            <strong>{programmeScope.selectedFieldCount}</strong> field
             {programmeScope.selectedFieldCount === 1 ? "" : "s"} changed in this
             programme; <strong>{programmeScope.changedProgrammeCount}</strong>{" "}
             programme{programmeScope.changedProgrammeCount === 1 ? "" : "s"}{" "}
@@ -406,18 +436,6 @@ function ConfigurationEditor({
             .
           </>
         )}
-      </p>
-      <p
-        className={`mt-2 text-xs font-semibold ${autosaveStatus === "failed" ? "text-destructive-ink" : "text-muted-foreground"}`}
-        role="status"
-      >
-        {autosaveStatus === "saved"
-          ? "Draft autosaved"
-          : autosaveStatus === "pending"
-            ? "Autosave pending…"
-            : autosaveStatus === "saving"
-              ? "Saving draft…"
-              : "Autosave failed — retry before publishing."}
       </p>
       {autosaveStatus === "failed" ? (
         <Button
@@ -436,9 +454,6 @@ function ConfigurationEditor({
         programmeId={programmeId}
         onChange={changePayload}
       />
-      {preview ? (
-        <ConfigurationDiffPreview preview={preview} programmeId={programmeId} />
-      ) : null}
       {message ? (
         <p role="status" className="mt-4 text-sm font-medium text-success-ink">
           {message}

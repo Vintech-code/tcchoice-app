@@ -1,11 +1,9 @@
 import { useRef, useState } from "react";
 import {
   Calendar,
-  Check,
   Download,
   Hash,
   LoaderCircle,
-  Share2,
   ShieldCheck,
   User,
   X,
@@ -14,12 +12,8 @@ import {
 import { appToast } from "@/components/ui/app-toast";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
-import {
-  shareAssessmentResult,
-  type ResultCardData,
-} from "@/features/student/assessment/assessment-api";
+import type { ResultCardData } from "@/features/student/assessment/assessment-api";
 import { formatAssessmentDate } from "@/features/student/assessment/assessment-result-mapper";
 import {
   formatRiasecProfileDescription,
@@ -29,7 +23,6 @@ import { RiasecProfileVariants } from "@/features/student/assessment/components/
 
 interface StudentResultCardProps {
   card: ResultCardData;
-  onShare?: () => Promise<{ shareToken: string; shareUrl: string }> | void;
   isPublic?: boolean;
   onClose?: () => void;
   className?: string;
@@ -37,50 +30,35 @@ interface StudentResultCardProps {
 
 const dimensionMeta: Record<
   string,
-  { surface: string; bar: string; label: string }
+  { surface: string }
 > = {
   R: {
-    label: "Realistic",
     surface: "bg-riasec-r/15",
-    bar: "bg-riasec-r",
   },
   I: {
-    label: "Investigative",
     surface: "bg-riasec-i/15",
-    bar: "bg-riasec-i",
   },
   A: {
-    label: "Artistic",
     surface: "bg-riasec-a/15",
-    bar: "bg-riasec-a",
   },
   S: {
-    label: "Social",
     surface: "bg-riasec-s/15",
-    bar: "bg-riasec-s",
   },
   E: {
-    label: "Enterprising",
     surface: "bg-riasec-e/15",
-    bar: "bg-riasec-e",
   },
   C: {
-    label: "Conventional",
     surface: "bg-riasec-c/15",
-    bar: "bg-riasec-c",
   },
 };
 
 function StudentResultCard({
   card,
-  onShare,
   isPublic = false,
   onClose,
   className = "",
 }: StudentResultCardProps) {
-  const [sharing, setSharing] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const [downloading, setDownloading] = useState(false);
+  const [downloading, setDownloading] = useState<"png" | "pdf" | null>(null);
   const cardRef = useRef<HTMLDivElement>(null);
 
   const dateLabel = formatAssessmentDate(
@@ -88,74 +66,20 @@ function StudentResultCard({
   );
   const profileCopy = getRiasecProfileCopy(card.topCode);
 
-  async function handleShare() {
-    setSharing(true);
-    try {
-      let shareUrl = "";
-      if (onShare) {
-        const res = await onShare();
-        if (res?.shareUrl) shareUrl = res.shareUrl;
-      } else if (card.shareToken) {
-        shareUrl = `${window.location.origin}/results/shared/${card.shareToken}`;
-      } else {
-        const res = await shareAssessmentResult(card.id);
-        shareUrl =
-          res.shareUrl ||
-          `${window.location.origin}/results/shared/${res.shareToken}`;
-      }
-
-      if (!shareUrl && card.shareToken) {
-        shareUrl = `${window.location.origin}/results/shared/${card.shareToken}`;
-      }
-
-      if (
-        navigator.share &&
-        /mobile|android|iphone|ipad/i.test(navigator.userAgent)
-      ) {
-        try {
-          await navigator.share({
-            title: `RIASEC Result - ${card.studentName}`,
-            text: `View my RIASEC interest assessment result (${card.topCode}).`,
-            url: shareUrl,
-          });
-          return;
-        } catch (shareErr) {
-          if ((shareErr as Error).name === "AbortError") return;
-        }
-      }
-
-      if (navigator.clipboard) {
-        await navigator.clipboard.writeText(shareUrl);
-        setCopied(true);
-        appToast.success(
-          "Share link copied to clipboard!",
-          "Anyone with this link can view this recorded result card.",
-        );
-        setTimeout(() => setCopied(false), 3000);
-      }
-    } catch {
-      appToast.error(
-        "Could not generate share link",
-        "Please check your network connection and try again.",
-      );
-    } finally {
-      setSharing(false);
-    }
-  }
-
-  async function handleDownload() {
-    if (!cardRef.current) return;
-    setDownloading(true);
+  async function handleDownload(format: "png" | "pdf") {
+    if (!cardRef.current || downloading) return;
+    const node = cardRef.current;
+    let objectUrl: string | undefined;
+    setDownloading(format);
     try {
       if (document.fonts) await document.fonts.ready;
       const { toPng } = await import("html-to-image");
-      const node = cardRef.current;
       const dataUrl = await toPng(node, {
         backgroundColor: "#FBFFF7",
         cacheBust: true,
         height: node.scrollHeight,
         pixelRatio: 2,
-        skipFonts: true,
+        preferredFontFormat: "woff2",
         width: node.scrollWidth,
         style: {
           maxHeight: "none",
@@ -164,15 +88,26 @@ function StudentResultCard({
         filter: (element) =>
           !(element instanceof HTMLElement && element.hasAttribute("data-card-action")),
       });
+      if (format === "pdf") {
+        const { PDFDocument } = await import("pdf-lib");
+        const pdf = await PDFDocument.create();
+        const image = await pdf.embedPng(dataUrl);
+        const width = Math.min(image.width * 0.375, 595.28);
+        const height = width * image.height / image.width;
+        const page = pdf.addPage([width, height]);
+        page.drawImage(image, { x: 0, y: 0, width, height });
+        const bytes = Uint8Array.from(await pdf.save());
+        objectUrl = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+      }
       const link = document.createElement("a");
-      link.download = `assessment-result-${card.reference}-attempt-${card.attemptNumber}.png`;
-      link.href = dataUrl;
+      link.download = `assessment-result-${card.reference}-attempt-${card.attemptNumber}.${format}`;
+      link.href = objectUrl ?? dataUrl;
       document.body.append(link);
       link.click();
       link.remove();
       appToast.success(
         "Result card downloaded",
-        "The complete assessment card was saved as a PNG image.",
+        `The assessment card was saved as a ${format.toUpperCase()} file.`,
       );
     } catch {
       appToast.error(
@@ -180,7 +115,11 @@ function StudentResultCard({
         "Please try again after the card finishes loading.",
       );
     } finally {
-      setDownloading(false);
+      if (objectUrl) {
+        const url = objectUrl;
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+      setDownloading(null);
     }
   }
 
@@ -194,7 +133,7 @@ function StudentResultCard({
       )}
     >
       <div
-        className="sticky top-0 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-t-3xl border-b border-border/80 bg-card/95 px-4 py-3 backdrop-blur-sm sm:flex sm:justify-start sm:px-7 sm:py-3.5"
+        className="sticky top-0 z-10 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 rounded-t-3xl border-b border-border/80 bg-card/95 px-4 py-2.5 backdrop-blur-sm sm:flex sm:px-6"
       >
         <div className="col-start-1 row-start-1 flex min-w-0 items-center gap-2 sm:mr-auto">
           <span className="inline-flex size-2 rounded-full bg-primary" />
@@ -204,43 +143,25 @@ function StudentResultCard({
               : "Recorded Assessment Result Card"}
           </span>
         </div>
-        <div data-card-action className="col-span-2 row-start-2 grid grid-cols-2 gap-2 sm:flex sm:items-center">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={handleShare}
-            disabled={sharing || downloading}
-            className="h-9 gap-1.5 rounded-full px-4 text-xs font-bold"
-          >
-            {copied ? (
-              <>
-                <Check data-icon="inline-start" aria-hidden="true" />
-                Copied!
-              </>
-            ) : (
-              <>
-                <Share2 data-icon="inline-start" aria-hidden="true" />
-                {sharing ? "Generating…" : "Share Result"}
-              </>
-            )}
-          </Button>
-
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => void handleDownload()}
-            disabled={sharing || downloading}
-            className="h-9 gap-1.5 rounded-full px-4 text-xs font-bold"
-          >
-            {downloading ? (
-              <LoaderCircle data-icon="inline-start" className="animate-spin" aria-hidden="true" />
-            ) : (
-              <Download data-icon="inline-start" aria-hidden="true" />
-            )}
-            {downloading ? "Preparing card…" : "Download card"}
-          </Button>
+        <div data-card-action className="col-span-2 row-start-2 flex flex-wrap items-center gap-2">
+          {(["png", "pdf"] as const).map((format) => (
+            <Button
+              key={format}
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void handleDownload(format)}
+              disabled={downloading !== null}
+              className="h-9 gap-1.5 rounded-full px-4 text-xs font-bold"
+            >
+              {downloading === format ? (
+                <LoaderCircle data-icon="inline-start" className="animate-spin" aria-hidden="true" />
+              ) : (
+                <Download data-icon="inline-start" aria-hidden="true" />
+              )}
+              {`Download ${format.toUpperCase()}`}
+            </Button>
+          ))}
 
         </div>
         {onClose ? (
@@ -259,11 +180,11 @@ function StudentResultCard({
       </div>
 
       {/* Main Printable Card Body */}
-      <div className="p-6 sm:p-9">
+      <div className="p-4 sm:p-6 lg:p-8">
         {/* Card Header */}
-        <div className="flex flex-col gap-4 border-b border-border/70 pb-5 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <h2 className="font-display text-2xl font-black text-foreground sm:text-3xl">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0 flex-1">
+            <h2 className="font-display text-2xl leading-tight font-black text-foreground sm:text-3xl sm:leading-tight">
               RIASEC Interest Profile
             </h2>
             <p className="mt-1 text-sm leading-6 text-muted-foreground">
@@ -271,7 +192,7 @@ function StudentResultCard({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 sm:flex-col sm:items-end sm:gap-1.5">
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
             <Badge variant="success">
               <ShieldCheck aria-hidden="true" />
               Attempt {card.attemptNumber}
@@ -289,7 +210,7 @@ function StudentResultCard({
         </div>
 
         {/* Candidate & Metadata Summary */}
-        <div className="mt-5 grid grid-cols-1 gap-3 rounded-2xl bg-secondary/30 p-4 sm:grid-cols-3 sm:gap-4 sm:p-5 border border-border/60">
+        <div className="mt-4 grid grid-cols-1 gap-3 border-y border-border/70 py-3 sm:grid-cols-3 sm:gap-4">
           <div className="flex items-start gap-2.5">
             <User
               className="mt-0.5 size-4 text-muted-foreground"
@@ -337,7 +258,7 @@ function StudentResultCard({
         </div>
 
         {/* Prominent RIASEC Code Section */}
-        <div className="mt-5 flex flex-col gap-5 rounded-2xl border border-primary/20 bg-muted/20 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+        <div className="mt-4 flex flex-col gap-4 rounded-2xl border border-primary/20 bg-muted/20 p-4 sm:p-5">
           <div>
             <span className="inline-block text-[10px] font-black uppercase tracking-[0.14em] text-primary-ink">
               Recorded interest pattern
@@ -347,7 +268,7 @@ function StudentResultCard({
                 {profileCopy.name}
               </h3>
             ) : null}
-            <div className="mt-1 flex items-baseline gap-3">
+            <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <span className="font-display text-4xl font-black tracking-wider text-foreground sm:text-5xl">
                 {card.topCode}
               </span>
@@ -355,7 +276,7 @@ function StudentResultCard({
                 ({card.formattedTopCode})
               </span>
             </div>
-            <p className="mt-3 max-w-xl text-sm leading-6 text-muted-foreground">
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
               {(card.profileVariants?.length ?? 0) > 1
                 ? `${card.profileVariants?.length} result variants were generated from the tied score tiers.`
                 : profileCopy
@@ -364,7 +285,7 @@ function StudentResultCard({
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2 sm:flex-col sm:items-end">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-2">
             {card.topDimensions.map((dim, idx) => {
               const meta = dimensionMeta[dim.code];
               const rankLabels = ["Primary", "Secondary", "Tertiary"];
@@ -373,9 +294,9 @@ function StudentResultCard({
               return (
                 <div
                   key={dim.code}
-                    className="flex min-w-56 items-center gap-2 rounded-xl border border-border/70 bg-card px-3 py-2 shadow-xs"
+                  className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 rounded-xl border border-border/70 bg-card px-3 py-2"
                 >
-                  <span className="text-[10px] font-bold uppercase text-muted-foreground">
+                  <span className="col-span-3 text-[10px] font-bold uppercase text-muted-foreground">
                     {dim.isTied ? `Shared ${rankLabel.toLowerCase()}` : rankLabel}:
                   </span>
                   <span
@@ -389,7 +310,7 @@ function StudentResultCard({
                   <span className="text-xs font-bold text-foreground">
                     {dim.label}
                   </span>
-                  <span className="ml-auto text-xs font-extrabold text-foreground">
+                  <span className="text-xs font-extrabold tabular-nums text-foreground">
                     {dim.value}/7
                   </span>
                 </div>
@@ -402,67 +323,38 @@ function StudentResultCard({
           className="mt-3"
         />
 
-        {/* 6 Dimensions Breakdown */}
-        <div className="mt-6">
-          <div className="flex items-center justify-between">
+        {!isPublic && (
+          <section className="mt-5">
             <h3 className="text-sm font-black uppercase tracking-wider text-foreground">
-              Complete RIASEC Dimension Breakdown
+              Recommended Programme Summary
             </h3>
-            <span className="text-xs text-muted-foreground">Max score: 7</span>
-          </div>
-
-          <div className="mt-3.5 grid gap-3 sm:grid-cols-2 sm:gap-4">
-            {card.dimensions.map((dim) => {
-              const meta = dimensionMeta[dim.code];
-              const pct = Math.min(100, Math.round((dim.value / 7) * 100));
-
-              return (
-                <div
-                  key={dim.code}
-                  className="rounded-xl border border-border/70 bg-card p-3.5 shadow-xs transition hover:border-border"
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2.5">
-                      <span
-                        className={cn(
-                          "inline-flex size-8 items-center justify-center rounded-lg text-xs font-black text-foreground",
-                          meta?.surface ?? "bg-muted",
-                        )}
-                      >
-                        {dim.code}
+            {card.recommendations?.length ? (
+              <>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Leading interest matches for this assessment attempt.
+                </p>
+                <ul className="mt-3 flex flex-col gap-2">
+                  {card.recommendations.map((programme) => (
+                    <li
+                      key={programme.name}
+                      className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1 rounded-xl border border-border/70 bg-card px-3 py-2 sm:grid-cols-[auto_minmax(0,1fr)_auto]"
+                    >
+                      <Badge variant="outline">Rank {programme.rank}</Badge>
+                      <span className="text-sm font-bold text-foreground">{programme.name}</span>
+                      <span className="col-start-2 text-xs font-semibold tabular-nums text-muted-foreground sm:col-start-3">
+                        {programme.match}% interest match
                       </span>
-                      <div>
-                        <span className="block text-xs font-extrabold text-foreground">
-                          {dim.label}
-                        </span>
-                        <span className="text-[10px] text-muted-foreground">
-                          Dimension {dim.code}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <span className="text-sm font-black text-foreground">
-                        {dim.value}
-                      </span>
-                      <span className="text-xs text-muted-foreground">
-                        {" "}
-                        / 7
-                      </span>
-                    </div>
-                  </div>
-
-                  <Progress
-                    value={pct}
-                    aria-label={`${dim.label}: ${dim.value} out of 7`}
-                    className="mt-2.5"
-                    indicatorClassName={meta?.bar ?? "bg-primary"}
-                  />
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <p className="mt-2 text-sm text-muted-foreground">
+                Programme recommendations are unavailable for this attempt.
+              </p>
+            )}
+          </section>
+        )}
       </div>
     </div>
   );

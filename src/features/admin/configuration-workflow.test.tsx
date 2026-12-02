@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { ConfigurationWorkflow } from '@/features/admin/components/configuration-workflow'
@@ -39,13 +39,21 @@ describe('Administrator catalogue configuration workflow', () => {
     render(<ConfigurationWorkflow programmeId="bs-information-technology" />)
 
     expect(await screen.findByRole('heading', { name: 'BS Information Technology' })).toBeVisible()
-    expect(screen.getByText('Protected source-controlled facts')).toBeVisible()
+    expect(screen.getByText('Programme reference')).toBeVisible()
+    expect(screen.getByLabelText('Description')).toBeVisible()
+    expect(screen.getByLabelText('Learning areas (one per line)')).toBeVisible()
+    expect(screen.getByLabelText('Career directions (one per line)')).toBeVisible()
+    expect(screen.queryByLabelText('Source for changes')).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: /CHED CMO No. 25/ })).toBeVisible()
     expect(screen.queryByRole('textbox', { name: 'Programme name' })).not.toBeInTheDocument()
     expect(screen.queryByRole('textbox', { name: 'RIASEC codes, one per line' })).not.toBeInTheDocument()
     expect(screen.queryByRole('textbox', { name: 'Recommended SHS strands, one per line' })).not.toBeInTheDocument()
     expect(screen.queryByRole('textbox', { name: 'Preparation guidance' })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Publish full catalogue' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Save changes' })).toBeDisabled()
+    fireEvent.change(screen.getByLabelText('Description'), { target: { value: 'Updated programme description.' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+    await waitFor(() => expect(fetch).toHaveBeenCalledWith(expect.stringContaining('/programmes/bs-information-technology/media'), expect.objectContaining({ method: 'PUT', body: JSON.stringify({ description: 'Updated programme description.' }) })))
+    expect(screen.queryByRole('button', { name: /Hide details/ })).not.toBeInTheDocument()
 
     // Assert that ESCO mapping UI is removed
     expect(screen.queryByRole('heading', { name: /ESCO occupation mappings/i })).not.toBeInTheDocument()

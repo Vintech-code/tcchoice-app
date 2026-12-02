@@ -1,5 +1,5 @@
 import { mutateAdmin } from '@/features/admin/data/admin-service'
-import { csrfToken } from '@/services/api-client'
+import { apiUrl, csrfToken } from '@/services/api-client'
 
 export { invalidateAdminResource } from '@/features/admin/data/admin-resource-cache'
 export {
@@ -22,7 +22,7 @@ async function uploadProgrammeMedia(programmeId: string, kind: 'cover' | 'logo',
 
   return new Promise((resolve, reject) => {
     const request = new XMLHttpRequest()
-    request.open('POST', `/api/v1/admin/programmes/${encodeURIComponent(programmeId)}/media`)
+    request.open('POST', apiUrl(`/api/v1/admin/programmes/${encodeURIComponent(programmeId)}/media`))
     request.withCredentials = true
     request.setRequestHeader('Accept', 'application/json')
     if (token) request.setRequestHeader('X-XSRF-TOKEN', token)

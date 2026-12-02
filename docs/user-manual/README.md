@@ -1,12 +1,21 @@
 # Local user and operator guide
 
+## Install TCChoice on a phone
+
+Open the hosted TCChoice site using HTTPS.
+
+- **Android (Chrome)** — Open the browser menu and choose **Install app** or **Add to Home screen**, then confirm.
+- **iPhone (Safari)** — Tap **Share**, choose **Add to Home Screen**, turn on **Open as Web App**, and tap **Add**.
+
+Launch TCChoice from its home-screen icon. An internet connection is required for sign-in, assessments, and results.
+
 ## Student Applicant
 
 1. Open `/` and use the Student sign-in or registration flow. Registration collects separate first and last names. For email/password registration, open the signed verification link sent to the submitted address before signing in; use **Resend verification email** if needed.
 2. Complete the personal profile as needed.
 3. Self-declare the entrance examination result before starting or continuing the assessment.
 4. Answer all 42 binary RIASEC statements and finish the assessment. If a question was missed, use the numbered **You skipped** alert to jump directly to it. The final action changes to **Review n unanswered** until every statement has a response.
-5. Review the recorded result, all ranked classified programmes, and the separately listed pending programme. For any ranked programme, answer **How well does this recommendation match your interests?** using the 1â€“5-star scale from **Does not match** to **Matches very well**, optionally add a comment about how the recommendation compares with your experience, and save it. Administrators can review the rating and comment without the Student name or account identifier, so do not include personal information in free text. The response can be edited later and does not change the recorded match or rank. Open the result card through **Share result**; the card scrolls inside the dialog on desktop and mobile. Select **Download card** to save the complete card as a PNG image. Administrators receive the same card and download behavior from the Student record.
+5. Review the recorded result, all ranked classified programmes, and the separately listed pending programme. For any ranked programme, answer **How well does this recommendation match your interests?** using the 1â€“5-star scale from **Does not match** to **Matches very well**, optionally add a comment about how the recommendation compares with your experience, and save it. Administrators can review the rating and comment without the Student name or account identifier, so do not include personal information in free text. The response can be edited later and does not change the recorded match or rank. Select **Result** in the result summary. The card scrolls inside the dialog on desktop and mobile. Select **Download PNG** or **Download PDF** and attach the saved file in your chosen app. Administrators receive the same card and download behavior from the Student record.
 6. Explore programme details, compare programmes, save options, and review assessment history.
 
 Recommendations are guidance, not admission decisions or guarantees.

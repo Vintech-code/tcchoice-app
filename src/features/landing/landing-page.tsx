@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import "@fontsource/bungee/latin-400.css";
 import { Link, useSearchParams } from "react-router";
 import {
   ArrowRight,
@@ -418,16 +419,18 @@ function LandingPage({ initialAuth }: LandingPageProps = {}) {
             <h1
               id="landing-title"
               data-motion="heading"
-              className="mx-auto max-w-3xl font-display text-3xl font-black leading-tight tracking-[-0.03em] text-foreground sm:text-4xl lg:text-[2.75rem]"
+              className="mx-auto grid w-fit max-w-full gap-1 pb-1 font-['Bungee',var(--font-display)] text-[clamp(0.8125rem,4.15vw,1.75rem)] leading-tight font-normal"
             >
-              Discover your interests.
-              <span className="mt-0.5 block text-primary-ink">
-                Find your TCC path.
+              <span className="-rotate-3 rounded-xl bg-[#faf1b3] px-3.5 py-2.5 text-[#605450] sm:px-5">
+                Explore your interests
+              </span>{" "}
+              <span className="relative rounded-xl bg-[#83c927] px-3.5 py-2.5 text-[#faf1b3] sm:px-5">
+                Discover your direction
               </span>
             </h1>
 
             {/* Supporting Description (minimized to 2 lines) */}
-            <p data-motion="copy" className="mx-auto mt-2 max-w-xl text-sm font-medium leading-relaxed text-muted-foreground sm:max-w-2xl sm:text-base">
+            <p data-motion="copy" className="mx-auto mt-2 max-w-xl text-[0.8125rem] font-medium leading-relaxed text-muted-foreground sm:max-w-2xl sm:text-[0.9375rem]">
               Complete the RIASEC assessment to discover which TCC
               <br className="hidden sm:inline" /> programs best match your
               interests and entrance exam results.
@@ -461,7 +464,6 @@ function LandingPage({ initialAuth }: LandingPageProps = {}) {
                 </Button>
               </div>
             </div>
-
             {/* Centerpiece 3D Illustration Avatar (prominently sized and visible above the fold, NO hover effect) */}
             <div data-motion="art" className="relative mx-auto mt-3 max-w-xl sm:mt-4 lg:max-w-2xl">
               <img
@@ -495,7 +497,7 @@ function LandingPage({ initialAuth }: LandingPageProps = {}) {
               >
                 Guidance you can understand and revisit
               </h2>
-              <p className="mx-auto mt-2 max-w-xl text-sm font-medium text-muted-foreground sm:text-base">
+              <p className="mx-auto mt-2 max-w-xl text-[0.8125rem] font-medium leading-relaxed text-muted-foreground sm:text-[0.9375rem]">
                 Understand your interests, check your results, and explore the
                 TCC programs that may be a good fit for you.
               </p>
@@ -503,29 +505,31 @@ function LandingPage({ initialAuth }: LandingPageProps = {}) {
 
             <div
               data-testid="guidance-grid"
-              className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-8 sm:gap-y-12 lg:grid-cols-4"
+              className="mt-8 grid grid-cols-2 items-start gap-x-4 gap-y-8 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-4 lg:gap-x-8"
             >
               {reasons.map(({ image, title, description }) => (
                 <article
                   key={title}
                   data-motion="item"
-                  className="group flex flex-col items-center text-center"
+                  className="group grid min-w-0 grid-rows-[auto_auto_1fr] justify-items-center text-center"
                 >
-                  <div data-motion="art" className="flex aspect-square w-full max-w-36 items-center justify-center transition-transform duration-300 ease-out group-hover:-translate-y-2 group-hover:scale-105 sm:max-w-48 lg:max-w-52">
+                  <div data-motion="art" className="flex aspect-square w-full max-w-24 items-center justify-center transition-transform duration-300 ease-out motion-safe:group-hover:-translate-y-1 sm:max-w-32 lg:max-w-36">
                     <img
                       src={image}
                       alt=""
                       loading="lazy"
-                      className="size-full object-contain drop-shadow-sm transition-all duration-300 group-hover:drop-shadow-md"
+                      className="size-full object-contain"
                     />
                   </div>
 
-                  <h3 className="mt-3 font-display text-sm font-bold leading-snug text-foreground sm:mt-5 sm:text-base lg:text-lg">
-                    {title}
-                  </h3>
-                  <p className="mt-2 max-w-64 text-[11px] font-medium leading-relaxed text-muted-foreground sm:mt-3 sm:text-sm">
-                    {description}
-                  </p>
+                  <div data-motion="copy" className="mt-4 w-full">
+                    <h3 className="font-display text-sm font-bold leading-snug text-foreground sm:text-base lg:text-lg">
+                      {title}
+                    </h3>
+                    <p className="mx-auto mt-1 w-full max-w-64 text-xs font-medium leading-relaxed text-muted-foreground sm:text-[0.8125rem]">
+                      {description}
+                    </p>
+                  </div>
                 </article>
               ))}
             </div>
@@ -551,7 +555,7 @@ function LandingPage({ initialAuth }: LandingPageProps = {}) {
         {/* SECTION 3: HOW IT WORKS (Split Section with landingJourney) */}
         <section
           id="journey"
-          className="scroll-mt-24 px-4 py-14 sm:px-6 lg:px-8 lg:py-20"
+          className="scroll-mt-24 bg-secondary px-4 py-14 sm:px-6 lg:px-8 lg:py-20"
           aria-labelledby="steps-title"
         >
           <ScrollReveal
@@ -563,15 +567,11 @@ function LandingPage({ initialAuth }: LandingPageProps = {}) {
             <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
               {/* Left Column: 3D Confident Students Illustration */}
               <div data-motion="art" className="lg:col-span-4 flex justify-center order-2 lg:order-1">
-                <div className="relative max-w-md w-full">
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 rounded-full bg-linear-to-tr from-primary/15 via-accent/10 to-transparent blur-2xl -z-10"
-                  />
+                <div className="relative w-full max-w-xs lg:max-w-sm">
                   <img
                     src={landingJourney}
                     alt="Two confident students ready for their college journey"
-                    className="mx-auto max-h-104 w-auto drop-shadow-md object-contain transition-transform duration-500 hover:scale-[1.01]"
+                    className="mx-auto max-h-80 w-full object-contain drop-shadow-sm"
                   />
                 </div>
               </div>
@@ -583,11 +583,11 @@ function LandingPage({ initialAuth }: LandingPageProps = {}) {
                 </p>
                 <h2
                   id="steps-title"
-                  className="mt-2.5 font-display text-2xl font-black tracking-[-0.03em] text-foreground sm:text-3xl lg:whitespace-nowrap lg:text-[2.15rem]"
+                  className="mt-2.5 font-display text-2xl font-black tracking-[-0.03em] text-foreground sm:text-3xl lg:text-[2.15rem]"
                 >
                   Three clear stages, with evidence at each step
                 </h2>
-                <p className="mt-2 text-sm font-medium leading-relaxed text-muted-foreground sm:text-base lg:whitespace-nowrap">
+                <p className="mt-2 text-[0.8125rem] font-medium leading-relaxed text-muted-foreground sm:text-[0.9375rem]">
                   Answer a few questions, check your results, and explore the
                   TCC programs that match your interests.
                 </p>
@@ -613,7 +613,7 @@ function LandingPage({ initialAuth }: LandingPageProps = {}) {
                               {title}
                             </h3>
                           </div>
-                          <p className="mt-0.5 text-xs sm:text-sm font-medium leading-relaxed text-muted-foreground">
+                          <p className="mt-0.5 text-xs font-medium leading-relaxed text-muted-foreground sm:text-[0.8125rem]">
                             {description}
                           </p>
                         </div>
@@ -668,7 +668,7 @@ function LandingPage({ initialAuth }: LandingPageProps = {}) {
                 What is RIASEC?
               </h2>
               <h3 className="sr-only">Six ways interests can show up</h3>
-              <p className="mx-auto mt-4 max-w-2xl text-base sm:text-lg font-normal leading-relaxed text-muted-foreground">
+              <p className="mx-auto mt-4 max-w-2xl text-[0.9375rem] font-normal leading-relaxed text-muted-foreground sm:text-base">
                 The RIASEC model organizes vocational interests into six
                 distinct learning and career themes. By understanding your
                 interests and strengths, you can explore which TCC degree
@@ -685,15 +685,15 @@ function LandingPage({ initialAuth }: LandingPageProps = {}) {
                 <article
                   key={area.code}
                   data-motion="item"
-                  className="group flex flex-col items-center text-center"
+                  className="group flex min-w-0 flex-col items-center text-center"
                 >
                   {/* 3D Transparent Illustration without any background card */}
-                  <div data-motion="art" className="relative flex aspect-square w-full max-w-40 items-center justify-center transition-transform duration-300 ease-out group-hover:-translate-y-2 group-hover:scale-105 sm:max-w-62.5">
+                  <div data-motion="art" className="relative flex aspect-square w-full max-w-40 items-center justify-center transition-transform duration-300 ease-out motion-safe:group-hover:-translate-y-1 sm:max-w-62.5">
                     <img
                       src={area.image}
                       alt={area.alt}
                       loading="lazy"
-                      className="size-full object-contain drop-shadow-sm transition-all duration-300 group-hover:drop-shadow-md"
+                      className="size-full object-contain"
                     />
                   </div>
 
@@ -719,7 +719,7 @@ function LandingPage({ initialAuth }: LandingPageProps = {}) {
                     </span>
 
                     {/* Original Custom Description Text */}
-                    <p className="mt-2 max-w-xs text-[11px] font-medium leading-relaxed text-muted-foreground sm:mt-3 sm:text-sm">
+                    <p className="mt-2 w-full max-w-xs text-xs font-medium leading-relaxed text-muted-foreground sm:mt-3 sm:text-[0.8125rem]">
                       {area.description}
                     </p>
                   </div>
@@ -732,7 +732,7 @@ function LandingPage({ initialAuth }: LandingPageProps = {}) {
         {/* SECTION 5: QUESTIONS & FAQ (Split Layout with landingQuestion on RIGHT side) */}
         <section
           id="faq"
-          className="scroll-mt-32 px-4 py-16 sm:px-6 lg:px-8 lg:py-24"
+          className="scroll-mt-32 bg-secondary px-4 py-16 sm:px-6 lg:px-8 lg:py-24"
           aria-labelledby="questions-title"
         >
           <ScrollReveal
@@ -753,7 +753,7 @@ function LandingPage({ initialAuth }: LandingPageProps = {}) {
                 >
                   Frequently Asked Questions
                 </h2>
-                <p className="mt-3 text-sm sm:text-base font-medium leading-relaxed text-muted-foreground">
+                <p className="mt-3 text-[0.8125rem] font-medium leading-relaxed text-muted-foreground sm:text-[0.9375rem]">
                   Find answers to common questions about the RIASEC assessment,
                   entrance exam scoring, and program recommendations at Tagoloan
                   Community College.
@@ -777,7 +777,7 @@ function LandingPage({ initialAuth }: LandingPageProps = {}) {
                       </summary>
                       <div className="grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-open:grid-rows-[1fr] group-open:opacity-100 motion-reduce:transition-none">
                         <div className="overflow-hidden">
-                          <p className="max-w-3xl pb-4 pr-8 text-xs font-medium leading-relaxed text-muted-foreground sm:text-sm sm:leading-6">
+                          <p className="max-w-3xl pb-4 pr-8 text-xs font-medium leading-relaxed text-muted-foreground sm:text-[0.8125rem]">
                             {answer}
                           </p>
                         </div>
@@ -789,15 +789,11 @@ function LandingPage({ initialAuth }: LandingPageProps = {}) {
 
               {/* Right Column: 3D Thinking Student Illustration */}
               <div data-motion="art" className="lg:col-span-5 flex justify-center">
-                <div className="relative max-w-sm w-full">
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 rounded-full bg-linear-to-br from-primary/20 via-info/15 to-transparent blur-3xl -z-10"
-                  />
+                <div className="relative w-full max-w-xs lg:max-w-sm">
                   <img
                     src={landingQuestion}
                     alt="Student thoughtfully considering academic and career options"
-                    className="mx-auto max-h-104 w-auto drop-shadow-md object-contain transition-transform duration-500 hover:scale-[1.01]"
+                    className="mx-auto max-h-80 w-full object-contain drop-shadow-sm"
                   />
                 </div>
               </div>
@@ -817,24 +813,26 @@ function LandingPage({ initialAuth }: LandingPageProps = {}) {
             duration={480}
             fade={false}
           >
-            <div className="flex items-center justify-center gap-3" aria-hidden="true">
+            <div data-motion="eyebrow" className="flex items-center justify-center gap-3" aria-hidden="true">
               <span className="h-px w-10 bg-primary/45 sm:w-16" />
               <span className="font-display text-xs font-bold uppercase tracking-[0.16em] text-primary-ink">
                 When you are ready
               </span>
               <span className="h-px w-10 bg-primary/45 sm:w-16" />
             </div>
-            <h2
-              id="ready-title"
-              className="mx-auto mt-4 max-w-2xl font-display text-2xl font-black tracking-[-0.03em] text-foreground sm:text-3xl lg:text-4xl"
-            >
-              Start building your recorded interest profile
-            </h2>
-            <p className="mx-auto mt-3 max-w-2xl text-sm font-medium leading-relaxed text-muted-foreground sm:text-base">
-              Sign in or create a Student account to discover which TCC
-              programs best match your interests and entrance exam results.
-            </p>
-            <div className="mt-7 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+            <div data-motion="heading-group">
+              <h2
+                id="ready-title"
+                className="mx-auto mt-3 max-w-2xl text-balance font-display text-2xl font-black tracking-[-0.03em] text-foreground sm:text-3xl lg:text-4xl"
+              >
+                Start building your recorded interest profile
+              </h2>
+              <p className="mx-auto mt-1.5 max-w-2xl text-[0.8125rem] font-medium leading-relaxed text-muted-foreground sm:text-[0.9375rem]">
+                Sign in or create a Student account to discover which TCC
+                programs best match your interests and entrance exam results.
+              </p>
+            </div>
+            <div data-motion="action" className="mt-7 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
               <Button
                 asChild
                 size="default"
@@ -861,10 +859,10 @@ function LandingPage({ initialAuth }: LandingPageProps = {}) {
         className="relative isolate overflow-hidden bg-primary-ink text-white"
         aria-label="Public site footer"
       >
-        <div className="mx-auto max-w-300 px-4 pb-4 pt-10 sm:px-6 sm:pb-5 sm:pt-12 lg:px-8 lg:pt-14">
+        <ScrollReveal variant="footer" duration={430} className="mx-auto max-w-300 px-4 pb-4 pt-10 sm:px-6 sm:pb-5 sm:pt-12 lg:px-8 lg:pt-14">
           <div className="grid gap-9 pb-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-12 lg:pb-12">
             {/* Brand Column */}
-            <div className="space-y-3 lg:col-span-5">
+            <div data-motion="panel" className="space-y-3 lg:col-span-5">
               <div className="flex items-center gap-3">
                 <img
                   src={logo}
@@ -875,7 +873,7 @@ function LandingPage({ initialAuth }: LandingPageProps = {}) {
               <p className="font-display text-sm font-black uppercase tracking-[0.08em] text-white">
                 TCCHOICE
               </p>
-              <p className="max-w-md text-xs leading-relaxed text-white/90 sm:text-sm">
+              <p className="max-w-md text-xs leading-relaxed text-white/90 sm:text-[0.8125rem]">
                 An explainable vocational interest assessment and guidance
                 platform built specifically for students applying to Tagoloan
                 Community College.
@@ -887,7 +885,7 @@ function LandingPage({ initialAuth }: LandingPageProps = {}) {
             </div>
 
             {/* Platform Navigation */}
-            <nav className="lg:col-span-3" aria-label="Footer navigation">
+            <nav data-motion="panel" className="lg:col-span-3" aria-label="Footer navigation">
               <p className="font-display text-xs font-bold uppercase tracking-[0.16em] text-white">
                 Explore
               </p>
@@ -936,7 +934,7 @@ function LandingPage({ initialAuth }: LandingPageProps = {}) {
             </nav>
 
             {/* Guidance boundaries */}
-            <div className="lg:col-span-4">
+            <div data-motion="panel" className="lg:col-span-4">
               <p className="font-display text-xs font-bold uppercase tracking-[0.16em] text-white">
                 Guidance principles
               </p>
@@ -955,7 +953,7 @@ function LandingPage({ initialAuth }: LandingPageProps = {}) {
             </div>
           </div>
 
-          <div className="overflow-hidden border-t border-white/25 pt-7 sm:pt-8">
+          <div data-motion="wordmark" className="overflow-hidden border-t border-white/25 pt-7 sm:pt-8">
             <p
               data-testid="footer-wordmark"
               className="select-none whitespace-nowrap text-center font-display text-[clamp(3rem,16vw,13rem)] font-black uppercase leading-[0.78] tracking-[-0.07em] text-white"
@@ -963,7 +961,7 @@ function LandingPage({ initialAuth }: LandingPageProps = {}) {
               TCCHOICE
             </p>
           </div>
-        </div>
+        </ScrollReveal>
       </footer>
 
       {/* Student Authentication Modal (Glassy / Glossy Card) */}

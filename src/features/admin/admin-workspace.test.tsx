@@ -1,4 +1,5 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import { AdminStudentEnrollmentPanel } from "@/features/admin/components/admin-student-enrollment-panel";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
@@ -34,8 +35,8 @@ describe("Administration workspace", () => {
       screen.queryByRole("button", { name: /Open student directory/i }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: /notifications/i }),
-    ).not.toBeInTheDocument();
+      screen.getByRole("button", { name: /Open notifications/i }),
+    ).toBeVisible();
     expect(screen.getByText("Active students")).toBeVisible();
     expect(screen.queryByText("Recommendation runs")).not.toBeInTheDocument();
     expect(
@@ -93,6 +94,9 @@ describe("Administration workspace", () => {
     expect(
       screen.getAllByText("BS Information Technology").length,
     ).toBeGreaterThan(0);
+    expect(
+      screen.queryByRole("button", { name: "Print report" }),
+    ).not.toBeInTheDocument();
 
     await user.click(
       screen.getByRole("button", { name: "Review Curriculum & Quotas" }),
@@ -221,16 +225,98 @@ describe("Administration workspace", () => {
     expect(within(details).getByText("No feedback submitted")).toBeVisible();
   });
 
-  it("shows a concise activity timeline without raw record metadata", async () => {
+  it("shows useful activity details without raw record metadata", async () => {
     await renderAppAt("/admin/activity");
 
     expect(
       await screen.findByRole("heading", { name: "Admin activity" }),
     ).toBeVisible();
     expect(screen.getByText("Configuration Published")).toBeVisible();
+    expect(
+      screen.getByText("Catalogue version 2 · 2 programme records changed"),
+    ).toBeVisible();
+    expect(screen.getByText("Programme catalogue")).toBeVisible();
+    expect(
+      screen.getByRole("combobox", { name: "Record type" }),
+    ).toBeVisible();
     expect(screen.queryByText(/catalogue-v2/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Before Status/i)).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Date range" })).toBeVisible();
+  });
+
+  it("opens recent audit-backed notifications and marks them read locally", async () => {
+    window.localStorage.clear();
+    const user = userEvent.setup();
+    await renderAppAt("/admin");
+
+    await user.click(
+      await screen.findByRole("button", {
+        name: "Open notifications, 1 unread",
+      }),
+    );
+
+    expect(
+      screen.getByRole("heading", { name: "Notifications" }),
+    ).toBeVisible();
+    expect(
+      screen.getByText("Catalogue version 2 · 2 programme records changed"),
+    ).toBeVisible();
+
+    await user.click(screen.getByRole("button", { name: "Mark all read" }));
+    expect(
+      screen.getByRole("button", { name: "Open notifications" }),
+    ).toBeVisible();
+  });
+
+  it("includes pending COR and anonymous feedback in the bell", async () => {
+    window.localStorage.clear();
+    const fallback = vi.mocked(fetch).getMockImplementation()!;
+    vi.mocked(fetch).mockImplementation((input, init) => {
+      if (String(input) === "/api/v1/admin/student-notifications") {
+        return Promise.resolve(Response.json({ data: {
+          cor: { count: 1, latestAt: "2026-08-09T12:00:00+08:00" },
+          corItems: [{ studentId: 10, studentName: "Ana Santos", photoUrl: null, status: "pending", occurredAt: "2026-08-09T12:00:00+08:00" }],
+          feedback: { count: 1, latestAt: "2026-08-10T12:00:00+08:00" },
+        } }));
+      }
+      return fallback(input, init);
+    });
+    const user = userEvent.setup();
+    await renderAppAt("/admin");
+    await user.click(await screen.findByRole("button", { name: "Open notifications, 3 unread" }));
+    const cor = screen.getByRole("button", { name: /Ana Santos.*Pending COR verification/ });
+    expect(within(cor).getByText("AS")).toBeVisible();
+    const feedback = screen.getByRole("button", { name: /Recommendation feedback.*1 anonymous feedback submission/ });
+    await user.click(screen.getByRole("button", { name: "Mark all read" }));
+    expect(screen.getByRole("button", { name: "Unread (0)" })).toBeVisible();
+    await user.click(feedback);
+    expect(await screen.findByRole("heading", { name: "Student feedback" })).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Open notifications" }));
+    await user.click(screen.getByRole("button", { name: /Ana Santos.*Pending COR verification/ }));
+    expect(window.location.pathname).toBe("/admin/students/10");
+  });
+
+  it("groups COR details and lets the Admin cancel a rejection", async () => {
+    const user = userEvent.setup();
+    render(<AdminStudentEnrollmentPanel studentId={10} onUpdated={vi.fn()} enrollment={{
+      enrolledProgrammeId: "bs-information-technology",
+      enrolledProgrammeName: "BS Information Technology",
+      studentIdNumber: "2026001234",
+      corReference: null,
+      hasCorFile: true,
+      corOriginalName: "cor.pdf",
+      corFileUrl: "/api/v1/enrollment-cor/10",
+      declaredAt: "2026-08-09T12:00:00+08:00",
+      verificationStatus: "pending",
+    }} />);
+    const review = within(screen.getByRole("region", { name: "Enrollment and COR" }));
+    expect(review.getByText("BS Information Technology")).toBeVisible();
+    expect(review.getByText("Pending review")).toBeVisible();
+    expect(review.getByRole("button", { name: "View COR" })).toBeVisible();
+    await user.click(review.getByRole("button", { name: "Reject COR" }));
+    expect(review.getByRole("textbox", { name: "Reason for rejection" })).toBeVisible();
+    await user.click(review.getByRole("button", { name: "Cancel" }));
+    expect(review.getByRole("button", { name: "Verify COR" })).toBeVisible();
   });
 
   it("combines students and assessments in one searchable ledger", async () => {
@@ -241,6 +327,10 @@ describe("Administration workspace", () => {
       await screen.findByRole("heading", { name: "Student records" }),
     ).toBeVisible();
     const studentGrid = screen.getByTestId("admin-student-grid");
+    expect(vi.mocked(fetch).mock.calls.some(([input]) => {
+      const url = String(input);
+      return url.includes('/api/v1/admin/students?') && url.includes('perPage=10');
+    })).toBe(true);
     expect(studentGrid).toHaveClass("admin-grid");
     expect(await within(studentGrid).findByRole("grid")).toBeInTheDocument();
     await user.type(

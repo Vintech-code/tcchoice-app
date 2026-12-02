@@ -28,6 +28,7 @@ import { getProgrammeCatalogue, getSavedProgrammeIds, updateSavedProgramme } fro
 import { getSyncStudentResource } from '@/features/student/student-resource-cache'
 import { getProgrammeImages } from '@/features/student/programmes/programme-images'
 import { programmeMediaStyle } from '@/features/student/programmes/programme-media-position'
+import { apiUrl } from '@/services/api-client'
 import { CareerDirectionsSection } from '@/features/student/programmes/components/career-directions-section'
 import type { StudentProgramme, StudentProgrammeCatalogue, StudentProgrammeMatchContext } from '@/features/student/programmes/programme-types'
 
@@ -424,8 +425,8 @@ function StudentProgrammeDetail({ programme, academicYear, onBack }: { programme
       ? LibraryBig
       : BookOpen
   const fallback = getProgrammeImages(programme.id)
-  const cover = programme.coverImageUrl || fallback.cover
-  const logo = programme.logoImageUrl || fallback.logo
+  const cover = programme.coverImageUrl ? apiUrl(programme.coverImageUrl) : fallback.cover
+  const logo = programme.logoImageUrl ? apiUrl(programme.logoImageUrl) : fallback.logo
   const coverStyle = programme.coverImageUrl ? programmeMediaStyle(programme.coverImagePosition) : undefined
   const logoStyle = programme.logoImageUrl ? programmeMediaStyle(programme.logoImagePosition) : undefined
 

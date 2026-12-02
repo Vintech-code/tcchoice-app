@@ -108,7 +108,7 @@ function useStudentRecommendationResults({
     setRetryAttempt((value) => value + 1);
   }
 
-  async function shareResult() {
+  async function openResultCard() {
     const sessionId = assessment?.id ?? assessmentSessionId;
     if (!sessionId) return;
 
@@ -152,7 +152,7 @@ function useStudentRecommendationResults({
     retry,
     setResultCard,
     setRetakeOpen,
-    shareResult,
+    openResultCard,
     snapshot,
   };
 }

@@ -37,14 +37,16 @@ File-placement, dependency-direction, clean-code, contract-change, and validatio
 5. Controllers delegate scoring, catalogue, location, privacy, reliability, and Administrator presentation/reporting work to services.
 6. Eloquent models persist owned records. Versioned JSON snapshots preserve assessment, entrance, catalogue, and recommendation evidence; mutable Student feedback remains in a separate owned relation.
 
+The frontend build serves a web app manifest and home-screen icons from the site root. The manifest opens the existing public landing page in standalone mode. The PWA uses the existing online React and Laravel runtime without a service worker or an offline data store.
+
 ## Domain modules
 
 - **Authentication:** split-name local Student registration with signed-link email verification and non-enumerating resend, invitation-based individual Administrator activation, individual Administrator login, role-aware Google OAuth, password recovery, session restoration, suspension, and revocation. Unverified local accounts cannot sign in or enter protected APIs. Google may create or link a Student account only from a provider-verified email, but it may only link an already-provisioned active Administrator whose email matches; it never grants the Administrator role.
 - **Assessment:** versioned questionnaire, entrance declaration prerequisite, answer persistence, immutable completion, retryable result processing, deterministic variable-length tied-tier result presentation, and retakes.
 - **Recommendation:** locally versioned programme catalogue, deterministic RIASEC engine, ties, pending classifications, saved programmes, historical snapshots, and private Student-owned per-programme interest-match feedback that cannot alter those snapshots.
 - **Student profile:** encrypted/self-owned personal and academic fields, a required unique eight-digit ID number, structured PSGC location references, profile media, and derived read-only RIASEC result content. The former self-reported strengths, growth areas, learning preferences, and derived learning-profile summary are removed.
-- **Administrator:** operational overview, Student directory/detail, catalogue enrichment, ESCO lookup, aggregate reports, a separate first-response recommendation-feedback workflow that groups programme responses into current-view numbered anonymous respondents and joins them to complete immutable recommendation snapshots without serializing Student, run, or assessment identity, sanitized audit records, and capability-gated Administrator account governance.
-- **Governance and reliability:** retention, audit records, account-security email delivery, and encrypted SQLite backup support. The Student and Administrator panels do not provide an in-app notification feed.
+- **Administrator:** operational overview, Student directory/detail, catalogue enrichment, ESCO lookup, aggregate reports, a separate first-response recommendation-feedback workflow that groups programme responses into current-view numbered anonymous respondents and joins them to complete immutable recommendation snapshots without serializing Student, run, or assessment identity, sanitized audit records, an audit-derived Activity notification center, and capability-gated Administrator account governance.
+- **Governance and reliability:** retention, audit records, account-security email delivery, and encrypted SQLite backup support. The Student panel has no in-app notification feed. The Administrator bell combines protected audit activity with pending COR and anonymous feedback summaries. Read state is browser-local.
 
 ## External integrations
 
